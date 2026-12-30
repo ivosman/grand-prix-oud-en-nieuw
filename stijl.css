@@ -39,7 +39,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .midden{display:grid;place-items:center;text-align:center;align-content:center;gap:34px;height:988px}.midden .band{width:360px;height:360px}.midden p{font-size:46px;color:var(--zacht);max-width:1300px}.midden .voet{gap:44px;margin-top:30px}.midden .voet .band{width:150px;height:150px}.midden .voet .p{flex-direction:column;font-size:40px}.midden .voet .tel{margin-left:20px}
 .beurt{display:grid;grid-template-columns:560px 1fr;gap:90px;align-items:center;height:988px}.beurt>div>.band{width:540px;height:540px}.beurt h1{font-size:170px}.volg{display:flex;gap:18px;margin-top:50px}.volg .band{width:110px;height:110px;opacity:.35}.volg .nu .band{opacity:1;transform:scale(1.2)}.volg .was .band{filter:grayscale(1)}
 .stem{display:grid;gap:14px;margin-top:10px;justify-items:start}.stem div{display:flex;align-items:center;gap:20px;font-weight:900;font-size:42px}.stem .band{width:92px;height:92px}
-.pod{display:grid;grid-template-columns:1fr;gap:12px;max-width:1500px;margin:0 auto}.pod>div{grid-template-columns:90px 110px 1fr auto 260px}
+.pod{display:grid;grid-template-columns:1fr;gap:12px;max-width:1500px;margin:0 auto}.pod>div{grid-template-columns:90px 110px 1fr auto}
 /* ---------- telefoon ---------- */
 .tel1{position:relative;min-height:100%;height:100%;display:flex;flex-direction:column;background:var(--bg);user-select:none;-webkit-user-select:none;overflow:hidden}
 .th{display:flex;align-items:center;gap:10px;padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--k,#1b1e27);color:var(--kt,#fff);font-weight:900;font-size:20px;flex:none}.th .band{width:40px;height:40px}.th span{margin-left:auto;font-size:15px;font-weight:700}

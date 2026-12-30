@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Grand Prix van Oud &amp; Nieuw</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d0f14"><link rel="stylesheet" href="stijl.css"><style>html,body{overflow:hidden;overscroll-behavior:none}#app{height:100vh;height:100dvh}.baasp,.baasp body{overflow:auto}</style></head><body><div id="app"><div class="tel1"><div class="tm"><div class="mid"><h2>Even verbinden</h2><p>Lukt het niet? Ververs de pagina.</p></div></div></div></div>
+<script src="firebase-app-compat.js"></script><script src="firebase-database-compat.js"></script><script src="instelling.js"></script><script src="spel.js"></script><script>{
+/* adres: #kamer voor spelers, #kamer-baas voor de bediening */
+const [kamer,rol]=(location.hash.slice(1)||'').split('-'),app=document.getElementById('app');
+if(!/^[a-z0-9]{6,}$/.test(kamer))app.querySelector('.mid').innerHTML='<h2>Scan de code op de tv</h2><p>Dit adres is niet compleet.</p>';
+else{const net=fbNet(window.DB_URL,kamer);let gestart=false;net.status(v=>{if(v==='dicht'&&!gestart)app.querySelector('.mid').innerHTML='<h2>De database zit op slot</h2><p>Vraag Ivo om de regels in Firebase aan te passen.</p>';if(v==='online'&&!gestart){gestart=true;if(rol==='baas'){document.documentElement.className='baasp';Baas(app,net)}else Telefoon(app,net)}});
+/* scherm aan houden */let slot;const wakker=async()=>{try{if(document.visibilityState==='visible'&&(!slot||slot.released))slot=await navigator.wakeLock?.request('screen')}catch{}};document.addEventListener('pointerdown',wakker);document.addEventListener('visibilitychange',wakker)}
+addEventListener('hashchange',()=>location.reload());
+}</script></body></html>

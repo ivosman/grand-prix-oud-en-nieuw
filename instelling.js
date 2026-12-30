@@ -1,0 +1,1 @@
+window.DB_URL="https://oudennieuw-34a5f-default-rtdb.europe-west1.firebasedatabase.app";

@@ -7,7 +7,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(een|de|het|n)\s+/,'').replace(/[^a-z0-9]/g,'');
 const schud=(a,r=Math.random)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const PL0=[['kai','Kai','blauw'],['ian','Ian','groen'],['jort','Jort','oranje'],['dennis','Dennis','paars'],['cas','Cas','geel']];
-const SPEL={klap:'Klapband',dummy:'Dummystop',imp:'Imposter in de paddock',quiz:'Pubquiz'};
+const SPEL={klap:'Klapband',dummy:'In-Stink-Antwoorden',imp:'Imposter in de paddock',quiz:'Pubquiz'};
 const komma=(ms,d=2)=>(ms/1000).toFixed(d).replace('.',',');
 const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
 const parse=v=>{try{return typeof v==='string'?JSON.parse(v):null}catch{return null}};
@@ -39,9 +39,13 @@ function Motor(net,inhoud){
   const nieuw=()=>({g:'lobby',ph:'lobby',k:uid(),pl:PL0.map(([id,n,c])=>({id,n,c}))});
   const sync=()=>{net.set('s',JSON.stringify(s));net.set('x',JSON.stringify(x))};
   const fase=(ph,extra={},duur)=>{Object.assign(s,{ph,k:uid(),in:[],tot:duur?net.now()+duur:0},extra);sync()};
-  const plekken=(tot,ids=pids())=>{const l=ids.map(id=>({id,p:tot[id]||0})).sort((a,b)=>b.p-a.p);l.forEach(r=>r.pl=1+l.filter(q=>q.p>r.p).length);return l};
+  /* gelijke punten: de beslisser van het spel (s.tb_), daarna gedeelde plek */
+  const TB={klap:t=>[t[0]===1?'1 racewinst':t[0]+' racewinsten','totale marge '+komma(-t[1],1)+' s'],dummy:t=>['liet '+t[0]+' keer iemand intrappen'],imp:t=>[t[0]+' keer goed gestemd']};
+  const plekken=(tot,ids=pids())=>{const tv=id=>(s.tb_&&s.tb_[id])||[0,0],df=(a,b)=>{const x=tv(a.id),y=tv(b.id);return x[0]!==y[0]?0:x[1]!==y[1]?1:2},cmp=(a,b)=>{if(a.p!==b.p)return b.p-a.p;const i=df(a,b);return i>1?0:tv(b.id)[i]-tv(a.id)[i]};
+    const l=ids.map(id=>({id,p:tot[id]||0})).sort(cmp);l.forEach(r=>{r.pl=1+l.filter(q=>cmp(q,r)<0).length;const z=l.filter(q=>q!==r&&q.p===r.p);if(z.length&&TB[s.g]){const t=TB[s.g](tv(r.id)),d=Math.max(...z.map(q=>df(q,r)));r.b=t.slice(0,Math.min(t.length,d>1?1:d+1)).join(', ')}});return l};
   const optel=(p)=>{for(const id in p)s.tot_[id]=(s.tot_[id]||0)+p[id]};
-  const basis=g=>{const pl=s.pl;s={g,pl,n:0,tot_:{},tot:0};x={}};
+  const basis=g=>{const pl=s.pl;s={g,pl,n:0,tot_:{},tb_:{},tot:0};x={}};
+  const tb=(id,i,d)=>{(s.tb_[id]=s.tb_[id]||[0,0])[i]+=d};
 
   const S={
     klap:{
@@ -54,11 +58,11 @@ function Motor(net,inhoud){
           else if(!s.te&&!s.snel&&s.in.length===pids().length&&e<x.T-4000){s.snel=t;s.T=x.T;sync()}
           if(s.snel&&!s.te&&t>s.snel+3500){s.te=[];s.klapt=t;sync()}}},
       uitslag(){const l=pids().map(id=>({id,t:x.box[id]??null})).map(r=>({...r,ok:r.t!=null&&r.t<=x.T})).sort((a,b)=>(b.ok-a.ok)||(b.t||0)-(a.t||0));
-        const p={};l.forEach((r,i)=>{r.pl=r.ok?1+l.filter(q=>q.ok&&q.t>r.t).length:0;r.d=r.t==null?null:x.T-r.t;r.p=r.ok?6-r.pl:0;p[r.id]=r.p;if(r.ok&&r.pl<4)r.geef=[{n:1,w:s.n===3?'zware shot':'middel shot'},{n:2,w:'lichte shots'},{n:1,w:'lichte shot'}][r.pl-1]});
+        const p={};l.forEach((r,i)=>{r.pl=r.ok?1+l.filter(q=>q.ok&&q.t>r.t).length:0;r.d=r.t==null?null:x.T-r.t;r.p=r.ok?6-r.pl:0;p[r.id]=r.p;tb(r.id,0,r.ok&&r.pl===1?1:0);tb(r.id,1,-Math.round(r.ok?r.d:x.T));if(r.ok&&r.pl<4)r.geef=[{n:1,w:s.n===3?'zware shot':'middel shot'},{n:2,w:'lichte shots'},{n:1,w:'lichte shot'}][r.pl-1]});
         optel(p);s.snel=0;fase('uitslag',{res:l,T:x.T,geef:{}})},
       verder(o){if(s.ph==='uitleg'||s.ph==='uitslag')this.heat(o)}},
     dummy:{
-      start(o){basis('dummy');x={rij:schud(inhoud.dummy.map((_,i)=>i))};s.max=Math.min(o.max||8,x.rij.length);fase('uitleg')},
+      start(o){basis('dummy');x={rij:schud(inhoud.dummy.map((_,i)=>i))};s.max=Math.min(o.max||6,x.rij.length);fase('uitleg')},
       vraag(){const q=inhoud.dummy[x.rij[s.n]];s.n++;x.q=q;x.txt={};fase('typ',{q:q.q,opts:null,ons:null},75000)},
       in(pid,v){if(s.ph==='typ'&&typeof v.txt==='string'){const t=v.txt.trim().slice(0,60);if(!t)return;
           if([x.q.a,...(x.q.ook||[])].some(a=>norm(a)===norm(t))){net.set('msg/'+pid,JSON.stringify({k:s.k,m:'echt',n:uid()}));return}
@@ -68,14 +72,14 @@ function Motor(net,inhoud){
         for(const n of schud(x.q.nep))if(op.length<5&&!op.some(o=>norm(o.t)===norm(n)))op.push({id:uid(),t:n,van:[],huis:true});
         x.op=schud(op);x.st={};fase('kies',{opts:x.op.map(o=>({id:o.id,t:o.t}))},45000)},
       onthul(){const p={},l=x.op.map(o=>({...o,op:Object.keys(x.st).filter(i=>x.st[i]===o.id)}));
-        l.forEach(o=>{if(o.echt)o.op.forEach(i=>p[i]=(p[i]||0)+2);else o.van.forEach(i=>p[i]=(p[i]||0)+o.op.length)});optel(p);
+        l.forEach(o=>{if(o.echt)o.op.forEach(i=>p[i]=(p[i]||0)+2);else o.van.forEach(i=>{p[i]=(p[i]||0)+o.op.length;tb(i,0,o.op.length)})});optel(p);
         const nep=l.filter(o=>!o.echt&&o.op.length).sort((a,b)=>a.op.length-b.op.length);
         fase('onthul',{ons:[...nep,l.find(o=>o.echt)],rest:l.filter(o=>!o.echt&&!o.op.length),win:p,t0:net.now()+600})},
       tik(t){if(s.ph==='typ'&&t>s.tot)this.kies();else if(s.ph==='kies'&&t>s.tot)this.onthul()},
       verder(){if(s.ph==='uitleg')this.vraag();else if(s.ph==='typ')this.kies();else if(s.ph==='kies')this.onthul();else if(s.ph==='onthul')s.n>=s.max?eind():this.vraag()}},
     imp:{
-      start(o){basis('imp');x={rij:schud(inhoud.woorden.map((_,i)=>i))};s.max=o.max||5;fase('uitleg')},
-      ronde(){const [cat,w]=inhoud.woorden[x.rij[s.n%x.rij.length]];s.n++;x.w=w;x.imp=pids()[Math.floor(Math.random()*pids().length)];x.st={};fase('kaart',{cat,vol:schud(pids()),rnd:1,b:0,st:null,imp:null,w:null,raadt:null});
+      start(o){basis('imp');x={rij:schud(inhoud.woorden.map((_,i)=>i)),keer:{}};s.max=o.max||5;fase('uitleg')},
+      ronde(){const [cat,w]=inhoud.woorden[x.rij[s.n%x.rij.length]];s.n++;x.w=w;{const k=pids().filter(p=>(x.keer[p]||0)<2);x.imp=k[Math.floor(Math.random()*k.length)];x.keer[x.imp]=(x.keer[x.imp]||0)+1}x.st={};fase('kaart',{r0:net.now(),cat,vol:schud(pids()),rnd:1,b:0,st:null,imp:null,w:null,raadt:null});
         pids().forEach(p=>net.set('priv/'+p,JSON.stringify({k:s.k,imp:p===x.imp,w:p===x.imp?null:w,cat})))},
       in(pid,v){if(s.ph==='kaart'&&v.gezien&&!s.in.includes(pid)){s.in.push(pid);sync();if(s.in.length===pids().length)this.hint()}
         if(s.ph==='hint'&&v.klaar&&s.vol[s.b]===pid)this.beurt();
@@ -84,7 +88,7 @@ function Motor(net,inhoud){
       beurt(){let b=s.b+1,r=s.rnd;if(b>=s.vol.length){b=0;r++}if(r>2)return fase('stem',{},75000);fase('hint',{rnd:r,b})},
       onthul(){const n={};Object.values(x.st).forEach(o=>n[o]=(n[o]||0)+1);const m=Math.max(0,...Object.values(n)),top=Object.keys(n).filter(o=>n[o]===m);x.gepakt=top.length===1&&top[0]===x.imp;
         fase('onthul',{st:{...x.st},top:top.length===1?top[0]:null,t0:net.now(),imp:x.imp,gepakt:x.gepakt,w:x.gepakt?null:x.w});if(!x.gepakt)this.punt(false)},
-      punt(geraden){const p={};pids().forEach(i=>{if(i===x.imp)p[i]=x.gepakt?(geraden?2:0):3;else p[i]=x.gepakt?(geraden?1:2):(x.st[i]===x.imp?1:0)});optel(p);s.win=p;s.w=x.w;s.raadt=x.gepakt?(geraden?'goed':'fout'):null;s.in=[];sync()},
+      punt(geraden){const p={};pids().forEach(i=>{if(i===x.imp)p[i]=x.gepakt?(geraden?2:0):3;else{p[i]=x.gepakt?(geraden?1:2):(x.st[i]===x.imp?1:0);tb(i,0,x.st[i]===x.imp?1:0)}});optel(p);s.win=p;s.w=x.w;s.raadt=x.gepakt?(geraden?'goed':'fout'):null;s.in=[];sync()},
       tik(t){if(s.ph==='stem'&&t>s.tot)this.onthul()},
       verder(o){if(s.ph==='uitleg')this.ronde();else if(s.ph==='kaart')this.hint();else if(s.ph==='hint')this.beurt();else if(s.ph==='stem')this.onthul();
         else if(s.ph==='onthul'){if(x.gepakt&&!s.raadt){if(o&&'goed' in o)this.punt(o.goed)}else s.n>=s.max?eind():this.ronde()}}},
@@ -92,7 +96,7 @@ function Motor(net,inhoud){
       start(o){basis('quiz');s.max=Math.min(o.max||99,inhoud.quiz.length);fase('uitleg')},
       vraag(){const q=inhoud.quiz[s.n];s.n++;x={q,a:{}};fase('vraag',{q:q.q,opts:q.options,sec:q.seconds||20,dub:q.points===2,t0:net.now()+3500,goed:null,win:null},3500+(q.seconds||20)*1000+700)},
       in(pid,v){if(s.ph==='vraag'&&Number.isInteger(v.o)&&typeof v.t==='number'&&!s.in.includes(pid)){const d=v.t-s.t0;if(d<0||d>s.sec*1000+300)return;x.a[pid]={o:v.o,d};s.in.push(pid);sync();if(s.in.length===pids().length)this.goed()}},
-      goed(){const g=s.opts.indexOf(x.q.a),p={};for(const [i,a] of Object.entries(x.a))p[i]=a.o===g?Math.round((1000-500*Math.min(1,a.d/(s.sec*1000)))*(x.q.points===2?2:1)):0;optel(p);fase('goed',{goed:g,ant:Object.fromEntries(Object.entries(x.a).map(([i,a])=>[i,a.o])),win:p})},
+      goed(){const g=s.opts.indexOf(x.q.a),p={};for(const [i,a] of Object.entries(x.a))p[i]=a.o===g?Math.round((1000-(s.opts.length===2?200:500)*Math.min(1,a.d/(s.sec*1000)))*(x.q.points===2?2:1)):0;optel(p);fase('goed',{goed:g,ant:Object.fromEntries(Object.entries(x.a).map(([i,a])=>[i,a.o])),win:p})},
       tik(t){if(s.ph==='vraag'&&t>s.tot)this.goed()},
       verder(){if(s.ph==='uitleg')this.vraag();else if(s.ph==='vraag')this.goed();else if(s.ph==='goed')s.n>=s.max?eind():this.vraag()}}};
   const eind=()=>fase('eind',{lijst:plekken(s.tot_),t0:net.now()});
@@ -129,12 +133,12 @@ const REGELS={
 const SHOT={dummy:[['1 middel shot','1 lichte shot'],'1 middel shot of 1 strafpunt'],quiz:[['1 zware shot','1 middel shot','1 lichte shot'],'1 middel shot of 1 strafpunt']};SHOT.imp=SHOT.dummy;
 /* wie deelt uit na de einduitslag: [{ids,t}]. Gedeelde plek: allebei. De laatste kiest alleen als hij zelf niets uitdeelt. */
 const shots=s=>{const R=SHOT[s.g];if(!R||!s.lijst)return [];const [g,k]=R,uit=[],bij=n=>s.lijst.filter(r=>r.pl===n).map(r=>r.id);
-  g.forEach((w,i)=>{const ids=bij(i+1);if(ids.length)uit.push({ids,t:(ids.length>1?'geven elk ':'geeft ')+w})});
-  const m=Math.max(...s.lijst.map(r=>r.pl));if(m>g.length){const ids=bij(m);uit.push({ids,t:(ids.length>1?'kiezen elk: ':'kiest: ')+k})}return uit};
+  const m=Math.max(...s.lijst.map(r=>r.pl));g.forEach((w,i)=>{const ids=i+1<m||m<2?bij(i+1):[];if(ids.length)uit.push({ids,t:(ids.length>1?'geven elk ':'geeft ')+w})});
+  if(m>1){const ids=bij(m);uit.push({ids,t:(ids.length>1?'kiezen elk: ':'kiest: ')+k})}return uit};
 const shotZin=(s,b=x=>x)=>shots(s).map(r=>b(esc(en(r.ids.map(i=>naam(s,i)))))+' '+r.t+'.').join(' ');
 const naam=(s,id)=>s.pl.find(p=>p.id===id)?.n||'?',P=(s,id)=>s.pl.find(p=>p.id===id);
 const en=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' en '+l[l.length-1];
-const PUNT=[10,8,6,5,4];
+
 
 /* ---------- geluid ---------- */
 const Snd={c:null,start(){try{this.c=this.c||new (window.AudioContext||window.webkitAudioContext)();this.c.resume()}catch{}},
@@ -154,19 +158,19 @@ function TV(el,net,{inhoud,url='',qr='',q=1,motor}={}){
   const tussen=(win,extra)=>`<div class="voet">${[...s.pl].map(p=>`<div class="p ja">${band(p)}<span>${esc(p.n)}<br><em>${win?.[p.id]?'+'+win[p.id]:'0'}</em>${extra?'':` <small>totaal ${s.tot_[p.id]||0}</small>`}</span></div>`).join('')}</div>`;
   const V={
     lobby:()=>kop('Grand Prix van Oud & Nieuw','Coureurs melden zich')+`<div class="vlak lob" style="height:988px"><div><h1>Welkom bij de laatste race van 2026</h1><p class="on">Scan de code met je telefoon. Kies je naam en dezelfde kleur als op het scorebord.</p></div><div class="qr">${qr}${esc(url.replace(/^https?:\/\//,''))}</div><div class="rij5">${s.pl.map(p=>`<div data-on="${p.id}">${band(p)}${esc(p.n)}<small></small></div>`).join('')}</div></div>`,
-    uitleg:()=>{const [r,z]=REGELS[s.g](s);if(s.kort)return kop('Volgende spel')+`<div class="vlak midden"><h1 style="font-size:170px">${SPEL[s.g]}</h1><p>Pak je telefoon erbij. We beginnen zo.</p></div>`;return kop('Volgende spel')+`<div class="vlak uitleg"><h1>${SPEL[s.g]}</h1><ol>${r.map((x,i)=>`<li style="animation-delay:${.3+i*.35}s">${esc(x)}</li>`).join('')}</ol><aside>${z.map(x=>`<div>${x}</div>`).join('')}</aside></div>`},
+    uitleg:()=>{const [r,z]=REGELS[s.g](s);if(s.kort)return kop('Volgende spel')+`<div class="vlak midden"><h1 style="font-size:150px">${SPEL[s.g]}</h1><p>Pak je telefoon erbij. We beginnen zo.</p></div>`;return kop('Volgende spel')+`<div class="vlak uitleg"><h1>${SPEL[s.g]}</h1><ol>${r.map((x,i)=>`<li style="animation-delay:${.3+i*.35}s">${esc(x)}</li>`).join('')}</ol><aside>${z.map(x=>`<div>${x}</div>`).join('')}</aside></div>`},
     rij:()=>kop('Klapband',`Race ${s.n}`)+`<div class="lampen">${'<i></i>'.repeat(5)}</div><div class="klok"></div><div class="hud">${s.pl.map(p=>`<div class="hk" data-h="${p.id}" style="--k:${hex(p.c)}"><div class="bw">${band(p)}</div><div>${esc(p.n)}<small>rijdt door</small></div></div>`).join('')}</div>`,
     uitslag:()=>kop('Klapband',`Uitslag race ${s.n}`)+`<div class="uitsl"><div class="tab">${s.res.map((r,i)=>{const p=P(s,r.id);return `<div class="${r.ok?'':'mis'}" style="--k:${hex(p.c)};animation-delay:${(s.res.length-i)*.35}s"><i>${r.ok?r.pl:'✕'}</i>${band(p)}<b>${esc(p.n)}</b><span>${r.ok?komma(r.d)+'<small>seconden voor de klap</small>':r.t==null?'geklapt<small>niet gedrukt</small>':komma(-r.d)+'<small>seconden te laat</small>'}</span><u>+${r.p}</u></div>`}).join('')}</div><div class="zij"><h2>De band klapte na ${komma(s.T,1)} seconden</h2><div class="gf"></div></div></div>`,
-    typ:()=>kop('Dummystop',`Vraag ${s.n} van ${s.max}`)+`<div class="vlak vraag"><h2>${esc(s.q)}</h2><div class="midden" style="height:auto"><p>Typ op je telefoon een nepantwoord dat echt lijkt</p></div>${voet()}</div>`,
-    kies:()=>kop('Dummystop',`Vraag ${s.n} van ${s.max}`)+`<div class="vlak vraag"><h2>${esc(s.q)}</h2><div class="opts">${s.opts.map((o,i)=>`<div class="nw" style="animation-delay:${i*.35}s">${esc(o.t)}</div>`).join('')}</div>${voet()}</div>`,
-    onthul:()=>s.g==='dummy'?kop('Dummystop',`Vraag ${s.n} van ${s.max}`)+`<div class="vlak vraag"><h2>${esc(s.q)}</h2><div class="opts">${s.opts.map(o=>`<div data-o="${o.id}"><span>${esc(o.t)}<small></small></span><div class="wie"></div></div>`).join('')}</div><div class="pt"></div></div>`
+    typ:()=>kop(SPEL.dummy,`Vraag ${s.n} van ${s.max}`)+`<div class="vlak vraag"><h2>${esc(s.q)}</h2><div class="midden" style="height:auto"><p>Typ op je telefoon een nepantwoord dat echt lijkt</p></div>${voet()}</div>`,
+    kies:()=>kop(SPEL.dummy,`Vraag ${s.n} van ${s.max}`)+`<div class="vlak vraag"><h2>${esc(s.q)}</h2><div class="opts">${s.opts.map((o,i)=>`<div class="nw" style="animation-delay:${i*.35}s">${esc(o.t)}</div>`).join('')}</div>${voet()}</div>`,
+    onthul:()=>s.g==='dummy'?kop(SPEL.dummy,`Vraag ${s.n} van ${s.max}`)+`<div class="vlak vraag"><h2>${esc(s.q)}</h2><div class="opts">${s.opts.map(o=>`<div data-o="${o.id}"><span>${esc(o.t)}<small></small></span><div class="wie"></div></div>`).join('')}</div><div class="pt"></div></div>`
       :kop('Imposter in de paddock',`Ronde ${s.n} van ${s.max}`)+`<div class="vlak beurt"><div class="im"><div style="font-weight:900;font-size:520px;line-height:1;text-align:center;color:var(--red)">?</div></div><div><h1 class="ut">De stemmen</h1><div class="stem">${s.pl.map(p=>`<div>${band(p)}<span>${esc(p.n)} ${s.st[p.id]?'stemt op '+esc(naam(s,s.st[p.id])):'stemde niet'}</span></div>`).join('')}</div></div></div>`,
     kaart:()=>kop('Imposter in de paddock',`Ronde ${s.n} van ${s.max}`)+`<div class="vlak midden"><h1>Bekijk je geheime woord</h1><p>Categorie: ${esc(s.cat)}. Houd je telefoon verborgen.</p>${voet(false)}</div>`,
     hint:()=>{const p=P(s,s.vol[s.b]);return kop('Imposter in de paddock',`Hintronde ${s.rnd} van 2`)+`<div class="vlak beurt"><div>${band(p)}</div><div><h1>${esc(p.n)}</h1><p style="font-size:52px;margin-top:20px">Geef één hint van één woord</p><p style="color:var(--zacht);margin-top:16px;font-size:38px">Categorie: ${esc(s.cat)}</p><div class="volg">${s.vol.map((i,n)=>`<div class="${n===s.b?'nu':n<s.b?'was':''}">${band(P(s,i))}</div>`).join('')}</div></div></div>`},
     stem:()=>kop('Imposter in de paddock',`Ronde ${s.n} van ${s.max}`)+`<div class="vlak midden"><h1>Wie is de imposter?</h1><p>Overleg hardop en stem op je telefoon</p>${voet()}</div>`,
     vraag:()=>kop('Pubquiz',`Vraag ${s.n} van ${s.max}${s.dub?', telt dubbel':''}`)+`<div class="vlak vraag"><h2>${esc(s.q)}</h2><div class="opts" style="visibility:hidden">${s.opts.map((o,i)=>`<div data-i="${i}" style="--q:${VORM[i][0]}">${vorm(i)}<span>${esc(o)}</span></div>`).join('')}</div>${voet()}</div>`,
     goed:()=>kop('Pubquiz',`Vraag ${s.n} van ${s.max}${s.dub?', telt dubbel':''}`)+`<div class="vlak vraag"><h2>${esc(s.q)}</h2><div class="opts">${s.opts.map((o,i)=>`<div class="${i===s.goed?'goed':'dof'}" style="--q:${VORM[i][0]}">${vorm(i)}<span>${esc(o)}</span><div class="wie">${s.pl.filter(p=>s.ant[p.id]===i).map(band).join('')}</div></div>`).join('')}</div>${tussen(s.win)}</div>`,
-    eind:()=>kop(SPEL[s.g],'Einduitslag')+`<div class="vlak"><div class="tab pod">${s.lijst.map((r,i)=>{const p=P(s,r.id);return `<div style="--k:${hex(p.c)};animation-delay:${(s.lijst.length-i)*.7}s"><i>${r.pl}</i>${band(p)}<b>${esc(p.n)}</b><span>${r.p}<small>${s.g==='klap'||s.g==='quiz'?'punten in dit spel':r.p===1?'punt in dit spel':'punten in dit spel'}</small></span></div>`}).join('')}</div>${SHOT[s.g]?`<p class="shots" style="animation:in .6s ${(s.lijst.length+1.4)*.7}s both">${shotZin(s,x=>'<b>'+x+'</b>')}</p>`:''}</div>`};
+    eind:()=>kop(SPEL[s.g],'Einduitslag')+`<div class="vlak"><div class="tab pod">${s.lijst.map((r,i)=>{const p=P(s,r.id);return `<div style="--k:${hex(p.c)};animation-delay:${(s.lijst.length-i)*.7}s"><i>${r.pl}</i>${band(p)}<b>${esc(p.n)}</b><span>${r.p}<small>${s.g==='klap'?'racepunten':s.g==='quiz'?'quizpunten':r.p===1?'punt in dit spel':'punten in dit spel'}${r.b?', '+esc(r.b):''}</small></span></div>`}).join('')}</div>${SHOT[s.g]?`<p class="shots" style="animation:in .6s ${(s.lijst.length+1.4)*.7}s both">${shotZin(s,x=>'<b>'+x+'</b>')}</p>`:''}</div>`};
   const vullen=()=>{const o=$('.gf');if(!o)return;const mis=s.res.filter(r=>!r.ok).map(r=>naam(s,r.id));o.className='gf zij';o.innerHTML=s.res.filter(r=>r.geef).map(r=>{const t=s.geef[r.id];return `<p><b>${esc(naam(s,r.id))}</b> ${t?.length?(u=>u.length>1?`geeft <b>${esc(en(u.map(i=>naam(s,i))))}</b> elk ${esc('1 '+r.geef.w.replace(/shots$/,'shot'))}`:`geeft ${esc(t.length+' '+(t.length>1?r.geef.w:r.geef.w.replace(/shots$/,'shot')))} aan <b>${esc(naam(s,u[0]))}</b>`)([...new Set(t)]):`mag ${r.geef.n} ${r.geef.w} uitdelen`}</p>`}).join('')+(mis.length?`<p class="drink"><b>${esc(en(mis))}</b> ${mis.length>1?'waren':'was'} te laat en ${mis.length>1?'nemen allemaal':'neemt'} een lichte shot</p>`:'')};
   const bij=()=>{$$('.voet [data-p]').forEach(o=>{const n=s.in.includes(o.dataset.p);if(n&&!o.classList.contains('ja'))Snd.tik();o.classList.toggle('ja',n)});
     $$('[data-on]').forEach(o=>{const a=!!aan[o.dataset.on];o.className=a?'aan':'uit';o.querySelector('small').textContent=a?'verbonden':'nog niet verbonden'});
@@ -255,23 +259,24 @@ function Telefoon(el,net,{pid=null,vast=false}={}){
   return {wissel(id){wie=id;lok={};txt='';net.aanwezig('aan/'+id);privaat();teken()},get wie(){return wie}}}
 
 /* ---------- wedstrijdleider ---------- */
-function Baas(el,net,{aantal=20}={}){let s=null,aan={},eng=null,sec=90,geh=false,tw=0,zeker=null,uit=(()=>{try{return localStorage.getItem('gp:uitleg')!=='nee'}catch{return true}})(),opt={dummy:8,imp:5,quiz:aantal};
+function Baas(el,net,{aantal=20}={}){let s=null,aan={},eng=null,sec=90,geh=true,tw=0,zeker=null,uit=(()=>{try{return localStorage.getItem('gp:uitleg')!=='nee'}catch{return true}})(),opt={dummy:6,imp:5,quiz:aantal};
   const cmd=(a,o={})=>net.push('cmd',JSON.stringify({a,t:net.now(),...o})),chip=(a,v,t,x)=>`<button data-a="${a}" data-v="${v}" class="${x?'aan':''}">${t}</button>`;
-  const tijd=()=>`<div class="chips">${[90,60,45,30].map(v=>chip('sec',v,mmss(v),sec===v&&!geh)).join('')}${chip('geh',1,'Geheim moment',geh)}</div>${geh?`<p>De band klapt ergens tussen ${mmss(sec*.7)} en ${mmss(sec*1.3)}.</p>`:''}`;
+  const tijd=()=>`<div class="chips">${[90,60,45,30].map(v=>chip('sec',v,'rond '+mmss(v),sec===v)).join('')}</div>${geh?`<p>De band klapt ergens tussen ${mmss(sec*.7)} en ${mmss(sec*1.3)}.</p>`:''}`;
   const hoofd=()=>{const v=(t,o)=>`<button class="hfd" data-a="verder" ${o?`data-o='${o}'`:''}>${t}</button>`;
     if(s.g==='lobby')return '';const inn=`<p>${s.in.length} van 5 binnen</p>`;
     switch(s.ph){case 'uitleg':return (s.g==='klap'?'<h2>Hoe lang rijden ze?</h2>'+tijd():'')+v(s.g==='klap'?'Start de race':'Begin');
       case 'rij':return `<p>De race loopt. Je hoeft niets te doen.</p>${inn}`;
       case 'uitslag':return '<h2>Nog een race?</h2>'+tijd()+v('Volgende race')+'<button class="kn" data-a="eind">Klaar, toon de einduitslag</button>';
       case 'typ':return inn+v('Niet langer wachten');case 'kies':return inn+v('Toon de antwoorden');case 'kaart':return inn+v('Begin met de hints');
-      case 'hint':return `<p>${esc(naam(s,s.vol[s.b]))} is aan de beurt</p>`+v('Volgende speler');case 'stem':return inn+v('Sluit het stemmen');
+      case 'hint':return `<p>${esc(naam(s,s.vol[s.b]))} is aan de beurt</p><p>Deze ronde loopt <b class="rt"></b>. Streef naar hooguit 3 minuten.</p>`+v('Volgende speler');case 'stem':return inn+v('Sluit het stemmen');
       case 'onthul':if(net.now()<s.t0+(s.g==='imp'?5300:0)){clearTimeout(tw);tw=setTimeout(teken,s.t0+5400-net.now());return '<p>De onthulling loopt op tv.</p>'}return s.g==='imp'&&s.gepakt&&!s.raadt?`<h2>Raadt ${esc(naam(s,s.imp))} het woord?</h2>${v('Goed geraden','{"goed":true}')}${v('Fout geraden','{"goed":false}')}`:v(s.n>=s.max?'Toon de einduitslag':s.g==='imp'?'Volgende ronde':'Volgende vraag');
       case 'vraag':return inn+v('Toon het antwoord');case 'goed':return v(s.n>=s.max?'Toon de einduitslag':'Volgende vraag');
       case 'eind':return `<h2>Vul deze uitslag in bij je scorebord</h2><ol>${s.lijst.map(r=>`<li><b>${r.pl}. ${esc(naam(s,r.id))}</b></li>`).join('')}</ol>${SHOT[s.g]?`<p>${shotZin(s)}</p>`:''}`+v('Terug naar het beginscherm')}return ''};
   const teken=()=>{if(!s){el.innerHTML='<div class="baas"><section><h2>Wachten op het tv-scherm</h2><p>Open eerst het tv-scherm op je laptop.</p></section></div>';return}
-    el.innerHTML=`<div class="baas"><section><h2>${s.g==='lobby'?'Kies een spel':SPEL[s.g]}</h2><div class="st0">${s.pl.map(p=>`<span class="${aan[p.id]?'aan':''}"><i></i>${esc(p.n)}</span>`).join('')}</div>${hoofd()}${s.g==='lobby'?`<p>Spelregels op tv vóór het spel</p><div class="chips">${chip('uit',1,'Tonen',uit)}${chip('uit',0,'Overslaan',!uit)}</div>`+Object.keys(SPEL).map(g=>`<button class="kn" data-a="start" data-v="${g}">${SPEL[g]}</button>`+(g==='klap'?'':`<div class="chips">${(g==='quiz'?[10,aantal]:g==='imp'?[3,5,7]:[5,8,12]).map(n=>chip('opt',g+':'+n,n+(g==='imp'?' rondes':' vragen'),opt[g]===n)).join('')}</div>`)).join(''):''}</section>
+    el.innerHTML=`<div class="baas"><section><h2>${s.g==='lobby'?'Kies een spel':SPEL[s.g]}</h2><div class="st0">${s.pl.map(p=>`<span class="${aan[p.id]?'aan':''}"><i></i>${esc(p.n)}</span>`).join('')}</div>${hoofd()}${s.g==='lobby'?`<p>Spelregels op tv vóór het spel</p><div class="chips">${chip('uit',1,'Tonen',uit)}${chip('uit',0,'Overslaan',!uit)}</div>`+Object.keys(SPEL).map(g=>`<button class="kn" data-a="start" data-v="${g}">${SPEL[g]}</button>`+(g==='klap'?'':`<div class="chips">${(g==='quiz'?[10,aantal]:g==='imp'?[3,5,7]:[6,8,12]).map(n=>chip('opt',g+':'+n,n+(g==='imp'?' rondes':' vragen'),opt[g]===n)).join('')}</div>`)).join(''):''}</section>
     ${s.g!=='lobby'?`<section><div class="chips">${zeker==='stop'?'<button data-a="lobby" class="rust">Ja, stop dit spel</button><button data-a="nee">Nee</button>':`${s.ph!=='eind'&&s.n>0?'<button data-a="eind">Einduitslag nu</button>':''}<button data-a="stop" class="rust">Spel stoppen</button>`}</div></section>`:''}</div>`};
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.a==='sec'){sec=+d.v;teken()}else if(d.a==='uit'){uit=d.v==='1';try{localStorage.setItem('gp:uitleg',uit?'ja':'nee')}catch{}teken()}else if(d.a==='geh'){geh=!geh;teken()}else if(d.a==='opt'){const [g,n]=d.v.split(':');opt[g]=+n;teken()}else if(d.a==='stop'){zeker='stop';teken()}else if(d.a==='nee'){zeker=null;teken()}
-    else if(d.a==='start'){cmd('start',{g:d.v,o:{max:opt[d.v],sec,kort:!uit}})}else if(d.a==='verder'){b.disabled=true;cmd('verder',{k:s.k,o:d.o?JSON.parse(d.o):{sec,geheim:geh}})}else{zeker=null;cmd(d.a)}});
-  net.on('s',v=>{const o=s;s=parse(v);if(o&&s&&o.k!==s.k)zeker=null;teken()});net.on('aan',v=>{aan=v||{};teken()});teken()}
+    else if(d.a==='start'){cmd('start',{g:d.v,o:{max:opt[d.v],sec,geheim:geh,kort:!uit}})}else if(d.a==='verder'){b.disabled=true;cmd('verder',{k:s.k,o:d.o?JSON.parse(d.o):{sec,geheim:geh}})}else{zeker=null;cmd(d.a)}});
+  net.on('s',v=>{const o=s;s=parse(v);if(o&&s&&o.k!==s.k)zeker=null;teken()});net.on('aan',v=>{aan=v||{};teken()});teken();
+  setInterval(()=>{const o=el.querySelector('.rt');if(o&&s&&s.r0)o.textContent=mmss(Math.max(0,Math.round((net.now()-s.r0)/1000)))},500)}

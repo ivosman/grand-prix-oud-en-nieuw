@@ -70,6 +70,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .baas~.jbaas.vast.rust,body>.jbaas.vast.rust{display:none}
 .baas .hfd.wacht{background:none;border:2px solid #565b69;min-height:60px;font-size:20px}
 .tinfo h2{font-size:34px;line-height:1.1}.tinfo .tig{margin-top:14px;font-size:24px;color:#fff;font-weight:700}
+.tel1 .wissel{background:none;border:0;color:var(--zacht);font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:3px;min-height:48px;width:100%;margin-top:auto}
 
 /* ---------- Klapband: tv ---------- */
 .kb{position:absolute;inset:0;z-index:3;font-size:28px;line-height:1.15;--bg:#0d0f14ee;--bg2:#1b1e27f2;--tx2:#b8bdca;--ac:#e10600}
@@ -451,11 +452,11 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .bkaarten{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;align-content:center}
 .bk{position:relative;display:flex;align-items:center;gap:22px;min-height:132px;padding:10px 20px 10px 0;background:#20242f;font-weight:900;transition:opacity .35s,transform .35s,background .3s,box-shadow .3s}
 .bk>i{flex:none;width:92px;align-self:stretch;display:grid;place-items:center;background:#ffffff14;font-style:normal;font-size:54px;transition:background .3s}
-.bkt{flex:1;min-width:0}
-.bkt span{display:block;text-transform:uppercase;line-height:1.07;overflow-wrap:anywhere}
-.bkt .g{font-size:50px}.bkt .m{font-size:40px}.bkt .k{font-size:32px}
-.bkt small{display:block;font-size:26px;font-weight:700;color:#ffffffd9;margin-top:4px}
-.bkt small:empty{display:none}
+.bkin{flex:1;min-width:0}
+.bkin span{display:block;text-transform:uppercase;line-height:1.07;overflow-wrap:anywhere}
+.bkin .g{font-size:50px}.bkin .m{font-size:40px}.bkin .k{font-size:32px}
+.bkin small{display:block;font-size:26px;font-weight:700;color:#ffffffd9;margin-top:4px}
+.bkin small:empty{display:none}
 .bk.nw{animation:pof .45s both}
 .bwie{display:flex;gap:4px;flex:none}
 .bwie>div{width:78px;text-align:center;animation:bplop .4s both}
@@ -473,7 +474,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .bk.goed{background:#0f8f43}.bk.goed>i{background:#19c25a;color:#06260f}
 .bkaarten.focus .bk.nu.goed{box-shadow:0 0 0 6px #6df0a2,0 22px 60px #000c}
 .bkaarten.focus .bk.nu.fout{box-shadow:0 0 0 6px #ff5a4e,0 22px 60px #000c}
-.bk.stil{background:#171a21}.bk.stil .bkt span,.bk.stil>i{color:#8d949e}
+.bk.stil{background:#171a21}.bk.stil .bkin span,.bk.stil>i{color:#8d949e}
 .bweet{min-height:60px;font-size:30px;line-height:1.25;font-weight:700;color:#d9ffe7;border-left:8px solid var(--groen);padding:10px 22px;background:#19c25a22;opacity:0;transform:translateY(12px);transition:.5s}
 .bweet.aan{opacity:1;transform:none}
 .bflits{position:absolute;inset:0;z-index:7;display:grid;place-items:center;font-weight:900;font-style:italic;font-size:250px;letter-spacing:-.02em;text-shadow:0 10px 70px #000;pointer-events:none;animation:bflits 1.1s both}
@@ -566,6 +567,21 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .bmerk{width:190px;height:190px;margin:0 0 18px -6px;transform:rotate(-7deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='92' fill='%2307080c' stroke='%23ff4336' stroke-width='9'/%3E%3Ccircle cx='100' cy='100' r='76' fill='none' stroke='%23ff4336' stroke-width='3'/%3E%3Cpath d='M112 44c-3 26-8 40-22 58-9 12-15 22-12 32 4 13 20 14 30 9 6 8 20 9 28 1 9-9 6-22-3-34-12-17-17-36-21-66z' fill='none' stroke='%23ff4336' stroke-width='9' stroke-linejoin='round'/%3E%3Cpath d='M98 132q4-9 12 0M118 132q5-8 11 0' fill='none' stroke='%23ff4336' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M52 78q-9-9 0-18t0-18M38 92q-9-9 0-18' fill='none' stroke='%236df0a2' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M150 70q9-9 0-18t0-18M164 86q9-9 0-18' fill='none' stroke='%236df0a2' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 /* beeldmerk kleiner, zodat de drie stappen in beeld blijven */
 .bu-l .bmerk{width:104px;height:104px;margin:0 0 8px -4px}
+/* winnaar kiest tussen 1 middel of 2 lichte; shots op de bediening */
+.bt-twee{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bt-twee .kn{justify-content:center;text-align:center;border-left:0;border:2px solid #565b69;padding:10px 6px}
+.bb-shots li{background:#ffffff12;padding:10px 12px}.bb-shots .nog{border-left:6px solid var(--geel)}
+/* telefoon: niets mag krimpen of over elkaar vallen, en alles past zonder schuiven op een gewone telefoon */
+.tm>.kn,.tm>.hfd,.tm>.bt-f,.tm>.bt-zin,.tm>textarea,.tm>.bt-mijn,.tm>.bt-twee,.tm>.bt-let{flex:none}
+.tm:has(>.bt-zin,>.bt-n,>.bt-twee){gap:10px;padding-top:12px}
+.tm h2.bt-zin{font-size:22px}.tm:has(>.bt-zin)>textarea{min-height:80px}
+.tm:has(>.bt-o)>h2{font-size:23px}.tm p.bt-zin{font-size:16px;line-height:1.25}
+.tm:has(>.bt-o){gap:8px}.kn.bt-o{min-height:54px;padding:6px 12px 6px 8px;font-size:17px;line-height:1.12;gap:10px}.bt-o i{width:34px;height:34px}.bt-o small{flex:none;white-space:nowrap;margin-left:auto}
+.tm:has(>.bt-o)>.bt-wacht{font-size:15px;min-height:19px}
+.kn.bt-n{min-height:56px;padding:6px 12px}.bt-n .band{width:42px;height:42px}
+.tm>.mid:has(+.bt-f){gap:8px}.tm>.mid:has(+.bt-f) .band{width:96px;height:96px}.tm>.mid:has(+.bt-f) h2{font-size:25px}
+.bkin .kk{font-size:25px}
+.tm>.bt-f{animation:none}.tm>.bt-f:last-child{animation:in .4s both}
+.bt-hulp[hidden]{display:none!important}
 
 /* ===== Jeopardy: hoort bij jeopardy.js. Alle namen beginnen met j, behalve wat uit style.css hergebruikt wordt (st kop balk tab pod shots tel1 th tm mid kn hfd chips tijd tl weg). ===== */
 .jst[hidden],.jtel1[hidden],.jst .balk[hidden]{display:none!important}

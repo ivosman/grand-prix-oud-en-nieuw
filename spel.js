@@ -386,6 +386,7 @@ function Telefoon(el,net,{pid=null,vast=false}={}){
   const cmd=(a,o={})=>net.push('cmd',JSON.stringify({a,t:net.now(),...o}));
   const mij=()=>P(s,wie),kleur=()=>{const p=mij();root.style.setProperty('--k',hex(p.c));root.style.setProperty('--kt',licht(p.c)?'#111':'#fff')};
   const kies=id=>{wie=id;ls.set(id);net.aanwezig('aan/'+id);privaat();teken()};
+  let info=null;net.on('info',v=>{let n=null;try{n=v?parse(v):null}catch{}if(JSON.stringify(n)===JSON.stringify(info))return;info=n;if(s&&s.g==='lobby'&&wie)teken()});
   let l1,l2;const privaat=()=>{l1?.();l2?.();l1=net.on('priv/'+wie,v=>{priv=parse(v);if(s?.ph==='kaart')teken()});l2=net.on('msg/'+wie,v=>{msg=parse(v);if(s&&msg?.k===s.k)teken()})};
   const QF=typeof QuizTel==='function'&&QuizTel({root,tm,net,stuur:v=>stuur(v),get lok(){return lok},get wie(){return wie}});
   const ctx=()=>({s,wie,net,lok,gekozen,wacht});
@@ -393,7 +394,7 @@ function Telefoon(el,net,{pid=null,vast=false}={}){
   const IP=ImpTel({get s(){return s},get wie(){return wie},get priv(){return priv},get msg(){return msg},get lok(){return lok},stuur:x=>stuur(x),net,root,mij:()=>mij(),wacht:(a,b)=>wacht(a,b),teken:()=>teken()});
   const BL=BLUF.tel({el:root,get s(){return s},get wie(){return wie},get msg(){return msg},net,herteken:()=>teken()});
   const V={
-    lobby:()=>`<h2>Welkom, ${esc(mij().n)}</h2><p>Kies dezelfde kleur als op het scorebord. Grijs gemaakte kleuren zijn al bezet.</p><div class="kl">${COLORS.map(c=>`<button data-c="${c[0]}" aria-label="${c[1]}" style="background:${c[2]}" class="${mij().c===c[0]?'aan':''}" ${s.pl.some(p=>p.id!==wie&&p.c===c[0])?'disabled':''}></button>`).join('')}</div><p>Laat deze pagina openstaan. Het eerste spel verschijnt hier vanzelf.</p>${vast?'':'<button class="kn" data-a="wissel">Ik ben iemand anders</button>'}`,
+    lobby:()=>info&&info.kop?`<div class="mid tinfo"><p>${esc(String(info.kop))}</p><h2>${(b=>b.includes(wie)?'Jij bent aan de beurt':b.length?esc(en(b.map(i=>naam(s,i))))+(b.length>1?' zijn aan de beurt':' is aan de beurt'):'')([].concat(info.beurt||[]).filter(i=>P(s,i)))}</h2>${info.regel?`<p class="tig">${esc(String(info.regel))}</p>`:''}</div>`:`<h2>Welkom, ${esc(mij().n)}</h2><p>Kies dezelfde kleur als op het scorebord. Grijs gemaakte kleuren zijn al bezet.</p><div class="kl">${COLORS.map(c=>`<button data-c="${c[0]}" aria-label="${c[1]}" style="background:${c[2]}" class="${mij().c===c[0]?'aan':''}" ${s.pl.some(p=>p.id!==wie&&p.c===c[0])?'disabled':''}></button>`).join('')}</div><p>Laat deze pagina openstaan. Het eerste spel verschijnt hier vanzelf.</p>${vast?'':'<button class="kn" data-a="wissel">Ik ben iemand anders</button>'}`,
     uitleg:()=>(s.g==='klap'&&KlapTel.html(ctx()))||(s.g==='dummy'&&!s.kort?BL.uitleg():wacht(SPEL[s.g],s.kort?'We beginnen zo':'Kijk op de tv voor de spelregels')),
     rij:()=>KlapTel.html(ctx()),uitslag:()=>KlapTel.html(ctx()),
     typ:()=>BL.typ(),

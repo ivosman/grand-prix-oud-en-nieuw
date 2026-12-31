@@ -78,7 +78,7 @@ function Motor(net,inhoud){
       verder(){if(s.ph==='uitleg')this.vraag();else if(s.ph==='vraag')this.goed();else if(s.ph==='goed')s.n>=s.max?eind():this.vraag()}}};
   const eind=()=>S[s.g]&&S[s.g].eind?S[s.g].eind():fase('eind',{lijst:plekken(s.tot_),t0:net.now(),races:s.races||null});
   function doe(c){
-    if(c.a==='start'&&S[c.g]){S[c.g].start(c.o||{});if(c.o&&c.o.kort){s.kort=1;sync()}}
+    if(c.a==='start'&&S[c.g]){if(s.g===c.g&&s.ph!=='eind')return;/* dubbel tikken start niet opnieuw */S[c.g].start(c.o||{});if(c.o&&c.o.kort){s.kort=1;sync()}}
     else if(c.a==='verder'&&S[s.g]){if(s.ph==='eind')return naarLobby();if(c.k&&c.k!==s.k)return;S[s.g].verder(c.o)}
     else if(c.a==='eind'&&S[s.g]&&s.ph!=='eind')S[s.g].einde?S[s.g].einde():eind();
     else if(c.a==='lobby')naarLobby();
@@ -258,8 +258,8 @@ function ImpBaas(s,{v,net}){const N=id=>esc(naam(s,id)),niet=()=>s.pl.filter(p=>
   switch(s.ph){
     case 'uitleg':return `<h3>Hoeveel rondjes hints per ronde?</h3><div class="chips">${[1,2].map(n=>`<button data-a="verder" data-o='{"hr":${n}}' class="${s.hr===n?'aan':''}">${n===1?'1 rondje':'2 rondjes'}</button>`).join('')}</div><p>${s.max} rondes van ongeveer ${s.hr>1?'vier en een halve':'drie'} minuut.</p>${v('Begin ronde 1','{"begin":1}')}`;
     case 'kaart':return `<p>${s.in.length} van ${s.pl.length} hebben hun pas bekeken.${niet().length&&s.in.length?` Nog niet: ${en(niet())}.`:''}</p>${v('Begin met de hints')}${over}`;
-    case 'hint':return `<p><b>${N(s.vol[s.b])}</b> is aan de beurt${s.hr>1?`, hintronde ${s.rnd} van ${s.hr}`:''}. Het gaat vanzelf verder als hij zijn hint verstuurt.</p>${v('Volgende speler')}${over}`;
-    case 'stem':return `<p>${s.in.length} van ${s.pl.length} hebben gestemd.${niet().length&&s.in.length?` Nog niet: ${en(niet())}.`:''}</p>${v('Sluit het stemmen')}${over}`;
+    case 'hint':return `<p><b>${N(s.vol[s.b])}</b> is aan de beurt${s.hr>1?`, hintronde ${s.rnd} van ${s.hr}`:''}. Het gaat vanzelf verder als hij zijn hint verstuurt.</p>${v('Volgende speler',0,1)}${over}`;
+    case 'stem':return `<p>${s.in.length} van ${s.pl.length} hebben gestemd.${niet().length&&s.in.length?` Nog niet: ${en(niet())}.`:''}</p>${v('Niet langer wachten',0,1)}${over}`;
     case 'onthul':return `<p>De onthulling loopt op tv en gaat vanzelf verder.</p>${k2('Sla de onthulling over','{}')}`;
     case 'gok':return s.gok?'<p>De gok staat op tv.</p>'+k2('Meteen naar de punten','{}'):`<p><b>${N(s.imp)}</b> raadt het woord op zijn telefoon.</p>${k2('Niet langer wachten','{}')}`;
     case 'uit':return `<p>Het woord was <b>${esc(s.w)}</b>. ${N(s.imp)} was de imposter: ${IMP.uitslag(s.gepakt,s.raadt).toLowerCase()}.</p>${s.shot?`<p><b>${s.gepakt&&s.raadt!=='goed'?`${N(s.imp)} neemt een lichte shot`:`${N(s.imp)} deelt een lichte shot uit`}</b></p>`:''}${v(s.n>=s.max?'Toon de einduitslag':`Start ronde ${s.n+1}`)}`}
@@ -407,8 +407,8 @@ function Telefoon(el,net,{pid=null,vast=false}={}){
 /* ---------- wedstrijdleider ---------- */
 function Baas(el,net,{aantal=20}={}){let s=null,aan={},eng=null,sec=90,geh=true,tw=0,zeker=null,uit=(()=>{try{return localStorage.getItem('gp:uitleg')!=='nee'}catch{return true}})(),opt={dummy:6,imp:5,quiz:aantal};
   const cmd=(a,o={})=>net.push('cmd',JSON.stringify({a,t:net.now(),...o})),chip=(a,v,t,x)=>`<button data-a="${a}" data-v="${v}" class="${x?'aan':''}">${t}</button>`;
-  const tijd=()=>`<div class="chips">${[120,90,60,45,30].map(v=>chip('sec',v,'rond '+mmss(v),sec===v)).join('')}</div><p>De band klapt op een geheim moment, ergens tussen ${mmss(sec*.7)} en ${mmss(sec*1.3)}. Niemand weet precies wanneer, jij ook niet.</p>`;
-  const hoofd=()=>{const v=(t,o)=>`<button class="hfd" data-a="verder" ${o?`data-o='${o}'`:''}>${t}</button>`;
+  const TIJD=[30,45,60,90,120],tijd=()=>{const i=TIJD.indexOf(sec),k=(n,t)=>`<button data-a="sec" data-v="${TIJD[n]||''}" ${TIJD[n]?'':'disabled'}>${t}</button>`;return `<div class="bkt">${k(i-1,'Korter')}<b>ongeveer ${mmss(sec)}</b>${k(i+1,'Langer')}</div>`};
+  const hoofd=()=>{const v=(t,o,w)=>`<button class="hfd${w?' wacht':''}" data-a="verder" ${o?`data-o='${o}'`:''}>${t}</button>`;
     if(s.g==='lobby')return '';if(s.g==='klap'){const h=KlapBaas.hoofd({s,tijd,v});if(h!=null)return h}if(s.g==='dummy')return BLUF.baas(s,{v,net,later:ms=>{clearTimeout(tw);tw=setTimeout(teken,ms)}});
     if(s.g==='quiz'&&typeof QuizBaas==='function'){const q=QuizBaas(s,{v,net,straks:ms=>{clearTimeout(tw);tw=setTimeout(teken,ms)}});if(q!=null)return q}if(s.g==='imp'&&s.ph!=='eind')return ImpBaas(s,{v,net});const inn=`<p>${s.in.length} van 5 binnen</p>`;
     switch(s.ph){case 'uitleg':return (s.g==='klap'?'<h2>Hoe lang rijden ze?</h2>'+tijd():'')+v(s.g==='klap'?'Start de race':'Begin');
@@ -418,14 +418,14 @@ function Baas(el,net,{aantal=20}={}){let s=null,aan={},eng=null,sec=90,geh=true,
       case 'hint':return `<p>${esc(naam(s,s.vol[s.b]))} is aan de beurt</p><p>Deze ronde loopt <b class="rt"></b>. Streef naar hooguit 3 minuten.</p>`+v('Volgende speler');case 'stem':return inn+v('Sluit het stemmen');
       case 'onthul':if(net.now()<s.t0+(s.g==='imp'?5300:0)){clearTimeout(tw);tw=setTimeout(teken,s.t0+5400-net.now());return '<p>De onthulling loopt op tv.</p>'}return s.g==='imp'&&s.gepakt&&!s.raadt?`<h2>Raadt ${esc(naam(s,s.imp))} het woord?</h2>${v('Goed geraden','{"goed":true}')}${v('Fout geraden','{"goed":false}')}`:v(s.n>=s.max?'Toon de einduitslag':s.g==='imp'?'Volgende ronde':'Volgende vraag');
       case 'vraag':return inn+v('Toon het antwoord');case 'goed':return v(s.n>=s.max?'Toon de einduitslag':'Volgende vraag');
-      case 'eind':return `<h2>Vul deze uitslag in bij je scorebord</h2><ol>${s.lijst.map(r=>`<li><b>${r.pl}. ${esc(naam(s,r.id))}</b></li>`).join('')}</ol>${SHOT[s.g]?`<p>${shotZin(s)}</p>`:''}`+v('Terug naar het beginscherm')}return ''};
+      case 'eind':return `<h2>Uitslag</h2><ol>${s.lijst.map(r=>`<li><b>${r.pl}. ${esc(naam(s,r.id))}</b></li>`).join('')}</ol>${SHOT[s.g]?`<p>${shotZin(s)}</p>`:''}`+v('Terug naar het beginscherm')}return ''};
   const teken=()=>{if(!s){el.innerHTML='<div class="baas"><section><h2>Wachten op het tv-scherm</h2><p>Open eerst het tv-scherm op je laptop.</p></section></div>';return}
-    el.innerHTML=`<div class="baas"><section><h2>${s.g==='lobby'?'Kies een spel':SPEL[s.g]}</h2><div class="st0">${s.pl.map(p=>`<span class="${aan[p.id]?'aan':''}"><i></i>${esc(p.n)}</span>`).join('')}</div>${hoofd()}${s.g==='lobby'?`<p>Spelregels op tv vóór het spel</p><div class="chips">${chip('uit',1,'Tonen',uit)}${chip('uit',0,'Overslaan',!uit)}</div>`+Object.keys(SPEL).map(g=>`<button class="kn" data-a="start" data-v="${g}">${SPEL[g]}</button>`+(g==='klap'?'':`<div class="chips">${(g==='quiz'?[10,aantal]:g==='imp'?[3,4,5]:[6,8,12]).map(n=>chip('opt',g+':'+n,n+(g==='imp'?' rondes':' vragen'),opt[g]===n)).join('')}</div>`)).join(''):''}</section>
-    ${s.g!=='lobby'?`<section><div class="chips">${zeker==='stop'?'<button data-a="lobby" class="rust">Ja, stop dit spel</button><button data-a="nee">Nee</button>':`${s.ph!=='eind'&&s.n>0?'<button data-a="eind">Einduitslag nu</button>':''}<button data-a="stop" class="rust">Spel stoppen</button>`}</div></section>`:''}</div>`};
+    el.innerHTML=`<div class="baas"><section><h2>${s.g==='lobby'?'Kies een spel':SPEL[s.g]}</h2><div class="st0">${s.pl.map(p=>`<span class="${aan[p.id]?'aan':''}"><i></i>${esc(p.n)}</span>`).join('')}</div>${hoofd()}${s.g==='lobby'?Object.keys(SPEL).map(g=>`<button class="kn" data-a="start" data-v="${g}">${SPEL[g]}</button>`).join('')+(window.JEO_AAN?'<button class="kn" data-a="jeo">Jeopardy</button>':''):''}</section>
+    ${s.g!=='lobby'&&s.ph!=='eind'?`<div class="bstop">${zeker==='stop'?`<p>Wil je echt stoppen?</p><button data-a="nee">Nee, ga door</button>${s.n>0?'<button data-a="eind">Stop en toon de uitslag tot nu</button>':''}<button data-a="lobby" class="rust">Stop zonder uitslag</button>`:'<button data-a="stop" class="klein">Spel stoppen</button>'}</div>`:''}</div>`};
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-    if(d.a==='sec'){sec=+d.v;teken()}else if(d.a==='uit'){uit=d.v==='1';try{localStorage.setItem('gp:uitleg',uit?'ja':'nee')}catch{}teken()}else if(d.a==='geh'){geh=!geh;teken()}else if(d.a==='opt'){const [g,n]=d.v.split(':');opt[g]=+n;teken()}else if(d.a==='stop'){zeker='stop';teken()}else if(d.a==='nee'){zeker=null;teken()}
+    if(d.a==='jeo')net.push('j/cmd',JSON.stringify({a:'start',t:net.now(),o:{}}));else if(d.a==='sec'){sec=+d.v;teken()}else if(d.a==='uit'){uit=d.v==='1';try{localStorage.setItem('gp:uitleg',uit?'ja':'nee')}catch{}teken()}else if(d.a==='geh'){geh=!geh;teken()}else if(d.a==='opt'){const [g,n]=d.v.split(':');opt[g]=+n;teken()}else if(d.a==='stop'){zeker='stop';teken()}else if(d.a==='nee'){zeker=null;teken()}
     else if(d.a==='kbover'){if(zeker!=='over'){zeker='over';b.textContent='Zeker weten? Tik nog een keer';return}zeker=null;cmd('verder',{k:s.k,o:{over:1,sec,geheim:geh}})}
-    else if(d.a==='start'){cmd('start',{g:d.v,o:{max:opt[d.v],sec,geheim:geh,kort:!uit}})}else if(d.a==='verder'){b.disabled=true;cmd('verder',{k:s.k,o:d.o?JSON.parse(d.o):{sec,geheim:geh}})}else{zeker=null;cmd(d.a)}});
+    else if(d.a==='start'){b.disabled=true;cmd('start',{g:d.v,o:{max:opt[d.v]}})}else if(d.a==='verder'){b.disabled=true;cmd('verder',{k:s.k,o:d.o?JSON.parse(d.o):{sec,geheim:geh}})}else{zeker=null;cmd(d.a)}});
   net.on('s',v=>{const o=s;s=parse(v);if(o&&s&&o.k!==s.k)zeker=null;if(s&&s.g==='klap'&&(!o||o.k!==s.k)&&(s.ph==='uitleg'||s.ph==='uitslag'))sec=KlapBaas.sec(s.n);teken()});net.on('aan',v=>{aan=v||{};teken()});teken();
   setInterval(()=>{const o=el.querySelector('.rt');if(o&&s&&s.r0)o.textContent=mmss(Math.max(0,Math.round((net.now()-s.r0)/1000)))},500)}
 
@@ -555,8 +555,8 @@ const KlapBaas={
   hoofd({s,tijd,v}){const klaar=s.in.length;
     switch(s.ph){
       case 'uitleg':return `<p class="${klaar===s.pl.length?'kbgr':''}">${klaar} van ${s.pl.length} hebben hun knop getest${klaar===s.pl.length?'. Iedereen is er klaar voor.':'.'}</p><h2>Race 1: hoe lang houdt de band het?</h2>${tijd()}${v('Start race 1')}`;
-      case 'rij':return `<p>Race ${s.n} loopt. Je hoeft niets te doen.</p><p>${s.in.length} van ${s.pl.length} in de pits${s.te?'. De band is geklapt, de uitslag komt vanzelf.':''}</p><button class="kn" data-a="kbover">Deze race afbreken en opnieuw starten</button>`;
-      case 'uitslag':{const open=s.res.filter(r=>r.geef&&!s.geef[r.id]).map(r=>naam(s,r.id));return `<p>${open.length?`Nog uitdelen: ${esc(en(open))}.`:'Alle shots zijn uitgedeeld.'}</p>${s.n<KB.RACES?`<h2>Race ${s.n+1}: hoe lang houdt de band het?</h2>${tijd()}${v('Start race '+(s.n+1))}<button class="kn" data-a="eind">Stoppen, toon de einduitslag</button>`:`<button class="hfd" data-a="eind">Toon de einduitslag</button><h2>Toch nog een race?</h2>${tijd()}<button class="kn" data-a="verder" data-kb="1">Start race ${s.n+1}</button>`}<button class="kn" data-a="kbover">Race ${s.n} telt niet, opnieuw rijden</button>`}}
+      case 'rij':return `<h2>Race ${s.n} loopt</h2><p>Je hoeft niets te doen. ${s.in.length} van ${s.pl.length} in de pits${s.te?'. De band is geklapt, de uitslag komt vanzelf.':'.'}</p><button class="klein" data-a="kbover">Race ${s.n} opnieuw starten</button>`;
+      case 'uitslag':{const open=s.res.filter(r=>r.geef&&!s.geef[r.id]).map(r=>naam(s,r.id));return `<p>${open.length?`Nog uitdelen op de telefoon: ${esc(en(open))}.`:'Alle shots zijn uitgedeeld.'}</p>${s.n<KB.RACES?`<h2>Race ${s.n+1}: hoe lang houdt de band het?</h2>${tijd()}${v('Start race '+(s.n+1))}`:'<button class="hfd" data-a="eind">Toon de einduitslag</button>'}<button class="klein" data-a="kbover">Race ${s.n} telt niet, opnieuw rijden</button>`}}
     return null}};
 
 /* =====================================================================
@@ -812,12 +812,12 @@ function baas(s,h){
   const mis=s.pl.filter(p=>!s.in.includes(p.id)).map(p=>p.n),inn=`<p>${s.in.length} van ${s.pl.length} binnen${mis.length&&s.in.length?'. Nog niet: '+esc(en(mis)):''}</p>`;
   switch(s.ph){
     case 'uitleg':return `<p class="bb-zeg">Zeg erbij: op tv komt een waargebeurd feit met een gat erin. Verzin op je telefoon een nepantwoord dat echt klinkt. Daarna kiest iedereen het echte antwoord. Twee punten als je goed kiest, één punt voor iedereen die in jouw stinkantwoord trapt. De laatste vraag telt dubbel.</p>`+h.v('Start vraag 1');
-    case 'typ':return `<p>Vraag ${s.n} van ${s.max}${s.dub?', telt dubbel':''}. Lees de zin op tv hardop voor.</p>${inn}`+h.v('Niet langer wachten');
-    case 'kies':return `<p>Lees de antwoorden op tv één voor één voor.</p>${inn}`+h.v('Sluit het stemmen');
-    case 'onthul':{const r=s.t0+s.einde-h.net.now();if(r>0){h.later(r+200);return '<p>De onthulling loopt op tv. Je hoeft niets te doen.</p><button class="kn" data-a="verder">Onthulling overslaan</button>'}
+    case 'typ':return `<p>Vraag ${s.n} van ${s.max}${s.dub?', telt dubbel':''}. Lees de zin op tv hardop voor.</p>${inn}`+h.v('Niet langer wachten',0,1);
+    case 'kies':return `<p>Lees de antwoorden op tv één voor één voor.</p>${inn}`+h.v('Niet langer wachten',0,1);
+    case 'onthul':{const r=s.t0+s.einde-h.net.now();if(r>0){h.later(r+200);return '<p>De onthulling loopt op tv. Je hoeft niets te doen.</p><button class="klein" data-a="verder">Onthulling overslaan</button>'}
       return h.v(s.n>=s.max?'Toon de einduitslag':'Volgende vraag')}
     case 'eind':{const open=[...Object.keys(s.taak).filter(i=>!s.geef[i]),].map(i=>naam(s,i)),straf=[];
-      return `<h2>Vul deze uitslag in bij je scorebord</h2><ol>${s.lijst.map(r=>`<li><b>${r.pl}. ${esc(naam(s,r.id))}</b></li>`).join('')}</ol>${s.neem?.length?`<p><b>${esc(en(s.neem.map(i=>naam(s,i))))}</b> ${s.neem.length>1?'nemen elk':'neemt'} 1 lichte shot: het vaakst erin getrapt.</p>`:''}${straf.length?`<p class="bb-let"><b>${esc(en(straf))}</b> koos 1 strafpunt. Trek dat af op het scorebord.</p>`:''}${open.length?`<p>Moet nog kiezen op de telefoon: ${esc(en(open))}</p>`:(Object.keys(s.taak).length?'<p>Alle shots zijn uitgedeeld.</p>':'')}`+h.v('Terug naar het beginscherm')}}
+      return `<h2>Uitslag</h2><ol>${s.lijst.map(r=>`<li><b>${r.pl}. ${esc(naam(s,r.id))}</b></li>`).join('')}</ol>${s.neem?.length?`<p><b>${esc(en(s.neem.map(i=>naam(s,i))))}</b> ${s.neem.length>1?'nemen elk':'neemt'} 1 lichte shot: het vaakst erin getrapt.</p>`:''}${straf.length?`<p class="bb-let"><b>${esc(en(straf))}</b> koos 1 strafpunt. Trek dat af op het scorebord.</p>`:''}${open.length?`<p>Moet nog kiezen op de telefoon: ${esc(en(open))}</p>`:(Object.keys(s.taak).length?'<p>Alle shots zijn uitgedeeld.</p>':'')}`+h.v('Terug naar het beginscherm')}}
   return ''}
 
 return {motor,tv,tel,baas,isEcht,TYP,KIES}})();
@@ -1044,15 +1044,15 @@ function QuizTel(c){
 
 /* ================= bediening ================= */
 function QuizBaas(s,h){const n=h.net.now(),nm=id=>(s.pl.find(p=>p.id===id)||{}).n||'?',mist=()=>s.pl.filter(p=>!s.in.includes(p.id)).map(p=>p.n),
-    binnen=w=>`<p>${s.in.length} van ${s.pl.length} ${w}${s.in.length<s.pl.length?'. Nog niet: '+esc(en(mist())):''}</p>`,chip=(o,t,aan)=>`<button data-a="verder" data-o='${o}' class="${aan?'aan':''}">${t}</button>`;
+    binnen=w=>`<p>${s.in.length} van ${s.pl.length} ${w}${s.in.length<s.pl.length?'. Nog niet: '+esc(en(mist())):''}</p>`,chip=(o,t,aan)=>`<button data-a="verder" data-o='${o}' class="klein">${t}</button>`;
   switch(s.ph){
-    case 'uitleg':return binnen('klaar')+`<div class="chips">${chip('{"zwart":true}','Laatste sector: stand op zwart',s.zwart)}${chip('{"zwart":false}','Stand blijft zichtbaar',!s.zwart)}</div>`+h.v('Start de quiz');
-    case 'vraag':return `<p><b>Vraag ${s.n} van ${s.max}${s.dub?', dubbele punten':''}</b></p><p>${esc(s.q)}</p>`+binnen('binnen')+h.v(n<s.t0?'Sla het wachten over':'Niet langer wachten');
+    case 'uitleg':return binnen('klaar')+h.v('Start de quiz');
+    case 'vraag':return `<p><b>Vraag ${s.n} van ${s.max}${s.dub?', dubbele punten':''}</b></p><p>${esc(s.q)}</p>`+binnen('binnen')+h.v(n<s.t0?'Sla het wachten over':'Niet langer wachten',0,s.in.length<s.pl.length);
     case 'goed':{const klaar=s.t0+QZ.ONT.stand+400;if(n<klaar){h.straks(klaar-n+30);return '<p>De onthulling loopt op tv.</p>'}
-      return `<p><b>Antwoord: ${esc(s.opts[s.goed])}</b></p>${s.weetje?`<p>${esc(s.weetje)}</p>`:''}<p>Goed: ${esc(en(s.pl.filter(p=>s.ant[p.id]===s.goed).map(p=>p.n))||'niemand')}</p>`+h.v(s.n>=s.max?'Toon de einduitslag':s.n%QZ.BLOK===0?'Toon de tussenstand':'Volgende vraag')+`<div class="chips">${s.vervalt?chip('{"vervalt":false}','Vraag toch laten tellen'):chip('{"vervalt":true}','Vraag laten vervallen')}</div>`}
+      return `<p><b>Antwoord: ${esc(s.opts[s.goed])}</b></p>${s.weetje?`<p>${esc(s.weetje)}</p>`:''}<p>Goed: ${esc(en(s.pl.filter(p=>s.ant[p.id]===s.goed).map(p=>p.n))||'niemand')}</p>`+h.v(s.n>=s.max?'Toon de einduitslag':s.n%QZ.BLOK===0?'Toon de tussenstand':'Volgende vraag')+(s.vervalt?chip('{"vervalt":false}','Vraag toch laten tellen'):chip('{"vervalt":true}','Deze vraag telt niet mee'))}
     case 'stand':{const klaar=s.t0+QZ.STAND+1200;if(n<klaar){h.straks(klaar-n+30);return '<p>De tussenstand loopt op tv.</p>'}return h.v(`Start sector ${s.b+2}`)}
     case 'eind':{const T=qzPod(s.lijst.length),klaar=(s.t0||0)+T.win+600;if(n<klaar)h.straks(klaar-n+30);const R=Object.keys(s.rol||{}),open=R.filter(i=>s.rol[i].w&&!s.geef[i]).map(nm),punt=[];
-      return `<h2>Vul deze uitslag in bij je scorebord</h2><ol>${s.lijst.map(r=>`<li><b>${r.pl}. ${esc(nm(r.id))}</b></li>`).join('')}</ol>${punt.length?`<p><b>${esc(en(punt))} koos 1 strafpunt.</b> Trek dat af in het scorebord.</p>`:''}${R.length?`<p>${open.length?'Nog bezig met de shots: '+esc(en(open)):'Alle shots zijn uitgedeeld.'}</p>`:''}`+h.v('Terug naar het beginscherm')}}
+      return `<h2>Uitslag</h2><ol>${s.lijst.map(r=>`<li><b>${r.pl}. ${esc(nm(r.id))}</b></li>`).join('')}</ol>${punt.length?`<p><b>${esc(en(punt))} koos 1 strafpunt.</b> Trek dat af in het scorebord.</p>`:''}${R.length?`<p>${open.length?'Nog bezig met de shots: '+esc(en(open)):'Alle shots zijn uitgedeeld.'}</p>`:''}`+h.v('Terug naar het beginscherm')}}
   return null}
 
 /* ===== Jeopardy voor de telefoonspellen =====

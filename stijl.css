@@ -72,6 +72,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .tinfo h2{font-size:34px;line-height:1.1}.tinfo .tig{margin-top:14px;font-size:24px;color:#fff;font-weight:700}
 .tel1 .wissel{background:none;border:0;color:var(--zacht);font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:3px;min-height:48px;width:100%;margin-top:auto}
 
+.drink{background:#fff;color:#111;padding:18px 16px;display:grid;gap:8px;justify-items:center;text-align:center;width:100%}.drink b{font-size:34px;line-height:1.05;font-weight:900}.drink span{font-size:17px}.drink .dg{display:flex;gap:10px;justify-content:center;background:#111;padding:12px 18px}
+
 /* ---------- Klapband: tv ---------- */
 .kb{position:absolute;inset:0;z-index:3;font-size:28px;line-height:1.15;--bg:#0d0f14ee;--bg2:#1b1e27f2;--tx2:#b8bdca;--ac:#e10600}
 .kb small{font-weight:700}
@@ -540,7 +542,6 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .bt-mijn{background:#fff;color:#111;font-weight:900;font-size:28px;line-height:1.15;text-transform:uppercase;text-align:center;padding:24px 14px;overflow-wrap:anywhere}
 .tm .bt-wacht{text-align:center;min-height:25px}
 .bt-wacht+.kn{margin-bottom:auto;justify-content:center;border-left:0;background:none;border:2px solid #565b69;min-height:52px;font-size:17px}
-.bt-hulp{justify-content:center;border-left:0!important;background:none!important;border:2px solid #565b69!important;font-size:17px!important}
 .bt-o{text-align:left}
 .bt-o i{flex:none;width:38px;height:38px;display:grid;place-items:center;background:#ffffff1c;font-style:normal;font-weight:900}
 .bt-o span{text-transform:uppercase;font-weight:900;overflow-wrap:anywhere;min-width:0}
@@ -581,7 +582,27 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .tm>.mid:has(+.bt-f){gap:8px}.tm>.mid:has(+.bt-f) .band{width:96px;height:96px}.tm>.mid:has(+.bt-f) h2{font-size:25px}
 .bkin .kk{font-size:25px}
 .tm>.bt-f{animation:none}.tm>.bt-f:last-child{animation:in .4s both}
-.bt-hulp[hidden]{display:none!important}
+/* onthulling: antwoord, stempel en maker samen midden in beeld */
+.bflits{align-content:center;justify-items:center;gap:26px;background:#07080ce0;animation:bflits2 2.6s both;filter:none}
+.bflits::before{display:none}
+.bflits b{font-size:200px;line-height:1;border:16px solid currentColor;border-radius:26px;padding:22px 60px 34px;background:#07080c;transform:rotate(-5deg);animation:bflits3 .45s both}
+.bflits small{font-style:normal;font-size:64px;line-height:1.1;letter-spacing:0;color:#fff;max-width:1600px;text-align:center;overflow-wrap:anywhere}
+.bflits small:first-child{text-transform:uppercase;font-size:88px}
+@keyframes bflits2{0%{opacity:0}6%,88%{opacity:1}100%{opacity:0}}
+@keyframes bflits3{0%{transform:rotate(-5deg) scale(2.4)}100%{transform:rotate(-5deg)}}
+/* telefoon: tijd bijna op */
+.btijd b:empty{display:none}
+.btijd.op{height:auto;background:#e10600;position:relative;overflow:hidden;animation:bpuls2 1s infinite}
+.btijd.op i{display:none}.btijd.op b{display:block;padding:10px;text-align:center;font-weight:900;font-size:30px;line-height:1.1;color:#fff}
+@keyframes bpuls2{50%{background:#7d0b08}}
+/* telefoon: hoeveel shots neem jij */
+.bt-pl{display:flex;align-items:center;gap:14px;flex:none}.bt-pl .band{width:72px;height:72px}
+.bt-shot{flex:1 0 auto;display:grid;align-content:center;justify-items:center;text-align:center;gap:12px;background:#e10600;color:#fff;padding:20px 12px}
+.bt-shot span{font-weight:700;font-size:26px}.bt-shot b{font-weight:900;font-size:58px;line-height:1.02;text-wrap:balance}.bt-shot small{font-size:19px;font-weight:700}
+.bt-shot.geen{background:#0f3d22}.tm .bt-gaf{flex:none;font-size:16px}
+.bshots p small{display:block;font-size:25px;opacity:.9}.bb-shots .bdrk{background:#8e1512}
+.bbanner.aan{animation:bban 1.7s 2.5s both}
+.bzij:has(.bshots p:nth-of-type(5)) .bprijs{display:none}
 
 /* ===== Jeopardy: hoort bij jeopardy.js. Alle namen beginnen met j, behalve wat uit style.css hergebruikt wordt (st kop balk tab pod shots tel1 th tm mid kn hfd chips tijd tl weg). ===== */
 .jst[hidden],.jtel1[hidden],.jst .balk[hidden]{display:none!important}

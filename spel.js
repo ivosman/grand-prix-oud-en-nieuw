@@ -85,6 +85,8 @@ function teamBaan(id,breed=400,hoog=100){const t=teamVan(id),k=hoog/100,b=breed/
 const COLORS=TEAMS.map(q=>[q.id,q.naam,q.hex]);
 const TM=id=>teamVan(id)||{id,naam:'Geen team',kort:'',code:'',hex:'#8d949e',hex2:'#ffffff',hex3:'#33363f',tekst:'#111',licht:'#c4c9d2',donker:'#15171d'};
 const hex=id=>TM(id).hex;
+/* welk team laat je zien: in de lobby niets zolang een speler zelf nog niet koos (c is dan een voorlopig team) */
+const toonC=(s,p)=>s.g==='lobby'&&!p.gk&&!s.pvast?'geen':p.c;
 const licht=id=>TM(id).tekst!=='#fff';
 /* alle teamkleuren voor een vlak; stijl.css maakt er strepen en achtergronden van. bouw.sh zet dit overal neer waar een speler in beeld komt */
 const meng=(a,b,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*f+parseInt(b.slice(i,i+2),16)*(1-f)).toString(16).padStart(2,'0')).join('');
@@ -179,6 +181,7 @@ function Motor(net,inhoud){
       if(c.p==='ivo'){if(q&&q.gk&&!c.w)return;if(q)q.c=ploeg.gc&&ploeg.gc!==c.c?ploeg.gc:vrijTeam(c.c);ploeg.gc=c.c;if(p)p.c=c.c;return sync()}
       if(!p||!c.w&&(s.g!=='lobby'||s.pvast&&p.gk||q&&q.gk||ploeg.gc===c.c))return;
       if(q)q.c=p.c;if(ploeg.gc===c.c)ploeg.gc=p.c;p.c=c.c;p.gk=1;sync()}
+    else if(c.a==='teamsleeg'){/* avond op nul: niemand heeft nog gekozen */ploeg={pvast:0};delete s.gc;s.pl.forEach(p=>delete p.gk);sync()}
     else if(c.a==='teamslot'){ploeg.pvast=c.aan?1:0;sync()}}
   const vrijTeam=(niet)=>TEAMS.find(t=>t.id!==niet&&t.id!==ploeg.gc&&!s.pl.some(p=>p.c===t.id)).id;
   const naarLobby=()=>{const pl=IMP.zonder(s.pl);s={...nieuw(),pl};x={};sync()};
@@ -456,7 +459,7 @@ function TV(el,net,{inhoud,url='',qr='',q=1,motor}={}){
   const QT=typeof QuizTV==='function'&&QuizTV({st,$,$$,net,inhoud,kop,get s(){return s}}),qz=()=>QT&&s.g==='quiz';
   const BT=BLUF.tv({el:st,get s(){return s},net,kop});
   const V={
-    lobby:()=>kop('Grand Prix van Oud & Nieuw','Coureurs melden zich')+`<div class="vlak lob" style="height:988px"><div><h1>Welkom bij de laatste race van 2026</h1><p class="on">Scan de code met je telefoon. Kies je naam en je team.</p></div><div class="qr">${qr}${esc(url.replace(/^https?:\/\//,''))}</div><div class="rij5">${s.pl.map(p=>`<div data-on="${p.id}" class="uit" style="${kv(p.c)}"><i class="bn" style='background-image:${baan(p.c)}'></i>${band(p)}<b>${esc(p.n)}</b><small></small></div>`).join('')}</div></div>`,
+    lobby:()=>kop('Grand Prix van Oud & Nieuw','Coureurs melden zich')+`<div class="vlak lob" style="height:988px"><div><h1>Welkom bij de laatste race van 2026</h1><p class="on">Scan de code met je telefoon. Kies je naam en je team.</p></div><div class="qr">${qr}${esc(url.replace(/^https?:\/\//,''))}</div><div class="rij5">${s.pl.map(p=>`<div data-on="${p.id}" class="uit" style="${kv(toonC(s,p))}"><i class="bn" style='background-image:${baan(toonC(s,p))}'></i>${band({...p,c:toonC(s,p)})}<b>${esc(p.n)}</b><small></small></div>`).join('')}</div></div>`,
     uitleg:()=>{if(s.g==='dummy'&&!s.kort)return BT.uitleg(s);if(s.g==='imp'&&!s.kort)return IT.V.uitleg();const [r,z]=REGELS[s.g](s);if(s.kort)return kop('Volgende spel')+`<div class="vlak midden"><h1 style="font-size:150px">${SPEL[s.g]}</h1><p>Pak je telefoon erbij. We beginnen zo.</p></div>`;return kop('Volgende spel')+`<div class="vlak uitleg"><h1>${SPEL[s.g]}</h1><ol>${r.map((x,i)=>`<li style="animation-delay:${.3+i*.35}s">${esc(x)}</li>`).join('')}</ol><aside>${z.map(x=>`<div>${x}</div>`).join('')}</aside></div>`},
     typ:()=>BT.typ(s),
     kies:()=>BT.kies(s),
@@ -467,7 +470,7 @@ function TV(el,net,{inhoud,url='',qr='',q=1,motor}={}){
     goed:()=>kop('Pubquiz',`Vraag ${s.n} van ${s.max}${s.dub?', telt dubbel':''}`)+`<div class="vlak vraag"><h2>${esc(s.q)}</h2><div class="opts">${s.opts.map((o,i)=>`<div class="${i===s.goed?'goed':'dof'}" style="--q:${VORM[i][0]}">${vorm(i)}<span>${esc(o)}</span><div class="wie">${s.pl.filter(p=>s.ant[p.id]===i).map(band).join('')}</div></div>`).join('')}</div>${tussen(s.win)}</div>`,
     eind:()=>s.g==='dummy'?BT.eind(s):s.g==='imp'?IT.V.eind():kop(SPEL[s.g],'Einduitslag')+`<div class="vlak"><div class="tab pod">${s.lijst.map((r,i)=>{const p=P(s,r.id);return `<div style="${kv(p.c)};animation-delay:${(s.lijst.length-i)*.7}s"><i>${r.pl}</i>${band(p)}<b>${esc(p.n)}</b><span>${r.p}<small>${s.g==='klap'?'racepunten':s.g==='quiz'?'quizpunten':r.p===1?'punt in dit spel':'punten in dit spel'}${r.b?', '+esc(r.b):''}</small></span></div>`}).join('')}</div>${SHOT[s.g]?`<p class="shots" style="animation:in .6s ${(s.lijst.length+1.4)*.7}s both">${shotZin(s,x=>'<b>'+x+'</b>')}</p>`:''}</div>`};
   const bij=()=>{if(kt?.actief)return kt.bij(s);if(s.g==='dummy')BT.bij();if(qz())return QT.bij();$$('.voet [data-p]').forEach(o=>{const n=s.in.includes(o.dataset.p);if(n&&!o.classList.contains('ja'))Snd.tik();o.classList.toggle('ja',n)});
-    $$('[data-on]').forEach(o=>{const a=!!aan[o.dataset.on];o.className=a?'aan':'uit';const p=P(s,o.dataset.on);o.classList.toggle('gk',!!p?.gk);o.querySelector('small').textContent=p?.gk?TM(p.c).naam:a?'kiest een team':'nog niet verbonden'});
+    $$('[data-on]').forEach(o=>{const a=!!aan[o.dataset.on];o.className=a?'aan':'uit';const p=P(s,o.dataset.on);o.classList.toggle('gk',!!p?.gk);o.querySelector('small').textContent=p&&toonC(s,p)!=='geen'?TM(p.c).naam:a?'kiest nog een team':'nog niet verbonden'});
     if(s.g==='imp')IT.bij()};
   const teken=()=>{pr=-1;Snd.motor(false);
     /* Klapband tekent zichzelf, zie klapband.js */
@@ -482,7 +485,7 @@ function TV(el,net,{inhoud,url='',qr='',q=1,motor}={}){
     if(s.ph==='vraag'){const o=$('.opts');if(o&&n>=s.t0&&o.style.visibility){o.style.visibility='';Snd.t(880,.2)}}
     if(s.g==='dummy')BT.lus(n);
     if(s.g==='imp')IT.lus(n)};
-  net.on('s',v=>{const n=parse(v);if(!n)return;const oud=s;s=n;if(n.k!==k||(oud&&JSON.stringify(oud.pl)!==JSON.stringify(n.pl))){k=n.k;teken()}else bij()});
+  net.on('s',v=>{const n=parse(v);if(!n)return;const oud=s;s=n;if(n.k!==k||(oud&&(JSON.stringify(oud.pl)!==JSON.stringify(n.pl)||n.g==='lobby'&&!oud.pvast!==!n.pvast))){k=n.k;teken()}else bij()});
   net.on('aan',v=>{aan=v||{};s&&bij()});raf=requestAnimationFrame(lus);
   M.over=()=>{stop=true;Snd.motor(false);el.innerHTML='<div class="tel1"><div class="tm"><div class="mid"><h2>Het tv-scherm is op een ander apparaat geopend</h2><p>Ververs deze pagina om het hierheen terug te halen.</p></div></div></div>'};
   return {M,get d3(){return kt?.d3}}}
@@ -495,7 +498,7 @@ function Telefoon(el,net,{pid=null,vast=false}={}){
   const stuur=v=>{lok[s.k]=v;net.set('in/'+wie,JSON.stringify({k:s.k,id:uid(),v}));tril()};
   const tril=()=>{try{navigator.vibrate?.(40)}catch{}};
   const cmd=(a,o={})=>net.push('cmd',JSON.stringify({a,t:net.now(),...o}));
-  const mij=()=>P(s,wie),kleur=()=>{const p=mij();zetTeam(root,p.c)};
+  const mij=()=>P(s,wie),kleur=()=>{const p=mij();const t=toonC(s,p);if(t==='geen')kaal();else zetTeam(root,t)},kaal=()=>{delete root.dataset.team;root.removeAttribute('style');document.querySelector('meta[name=theme-color]')?.setAttribute('content','#0d0f14')};
   /* teamkeuze */let kiesT=false,wilC=null,telaat='';
   const teamKiezer=()=>{const p=mij();return `<div class="tk-kop"><h2>${esc(p.n)}, kies je team</h2><p>${telaat?`<b>${esc(telaat)}</b>`:'Je hele telefoon, je helm en je auto worden van dat team.'}</p></div><div class="tk">${TEAMS.map(q=>{const o=s.gc===q.id?{n:'Ivo'}:s.pl.find(x=>x.id!==wie&&x.gk&&x.c===q.id),ik=p.gk&&p.c===q.id;return `<button data-c="${q.id}" class="${o?'bezet':ik?'aan':wilC===q.id?'bezig':''}" ${o?'disabled':''} style="${kv(q.id)}"><i class="bn" style='background-image:${baan(q.id)}'></i>${band({c:q.id,n:p.n})}<b>${esc(q.naam)}</b>${o?`<small>van ${esc(o.n)}</small>`:ik?'<small>jouw team</small>':''}</button>`}).join('')}</div>${p.gk?'<button class="kn terug" data-a="teamterug">Terug</button>':vast?'':'<button class="wissel" data-a="wissel">Verkeerde naam gekozen? Tik hier</button>'}`};
   const lobbyTel=()=>{const p=mij(),q=TM(p.c);if(!p.gk||kiesT)return teamKiezer();return `<div class="mijnteam"><i class="bn" style='background-image:${baan(p.c)}'></i>${band(p)}</div><div class="mt-t"><h2>${esc(p.n)}</h2><b>${esc(q.naam)}</b><p>Je staat klaar. Laat deze pagina openstaan, het eerste spel verschijnt hier vanzelf.</p></div>${s.pvast?'':'<button class="kn terug" data-a="team">Ander team kiezen</button>'}${vast?'':'<button class="wissel" data-a="wissel">Verkeerde naam gekozen? Tik hier</button>'}`};
@@ -519,8 +522,8 @@ function Telefoon(el,net,{pid=null,vast=false}={}){
     goed:()=>{const g=s.ant[wie]===s.goed;return wacht(s.ant[wie]==null?'Geen antwoord':g?`Goed, ${s.win[wie]} punten`:'Helaas, fout',g?'':'Het was '+s.opts[s.goed])},
     eind:()=>{if(s.g==='dummy')return BL.eind();const r=s.lijst.find(q=>q.id===wie),w=(s.t0||0)+(s.lijst.length+1.4)*700-net.now();if(w>0){clearTimeout(timer);timer=setTimeout(teken,w+50);return wacht('Einduitslag','Kijk op de tv')}return eindTel(s,wie)}};
   let txt='';const lok_txt=()=>txt;
-  const teken=()=>{if(!s)return;clearTimeout(timer);const p=wie&&P(s,wie);if(!p){delete root.dataset.team;root.removeAttribute('style');th.innerHTML='Grand Prix Oud & Nieuw';tm.innerHTML=`<h2>Wie ben jij?</h2>${IMP.zonder(s.pl).map(q=>`<button class="kn" data-w="${q.id}" style="${kv(q.c)}">${band(q)}${esc(q.n)}${aan[q.id]?'<small>al verbonden</small>':''}</button>`).join('')}`;return}
-    kleur();th.innerHTML=`${band(p)}${esc(p.n)}<span>${s.g==='lobby'?'':SPEL[s.g]}</span>`;if(QF&&s.g==='quiz')return QF.teken(s);const oud=tm.querySelector('textarea')?.value;tm.innerHTML=(V[s.ph]||V.uitleg)();const ta=tm.querySelector('textarea');if(ta&&oud&&s.g!=='dummy')ta.value=oud;
+  const teken=()=>{if(!s)return;clearTimeout(timer);const p=wie&&P(s,wie);if(!p){kaal();th.innerHTML='Grand Prix Oud & Nieuw';tm.innerHTML=`<h2>Wie ben jij?</h2>${IMP.zonder(s.pl).map(q=>`<button class="kn" data-w="${q.id}" style="${kv(toonC(s,q))}">${band({...q,c:toonC(s,q)})}${esc(q.n)}${aan[q.id]?'<small>al verbonden</small>':''}</button>`).join('')}`;return}
+    kleur();th.innerHTML=`${band({...p,c:toonC(s,p)})}${esc(p.n)}<span>${s.g==='lobby'?'':SPEL[s.g]}</span>`;if(QF&&s.g==='quiz')return QF.teken(s);const oud=tm.querySelector('textarea')?.value;tm.innerHTML=(V[s.ph]||V.uitleg)();const ta=tm.querySelector('textarea');if(ta&&oud&&s.g!=='dummy')ta.value=oud;
     if(s.t0&&(s.ph==='rij'||s.ph==='vraag')){const r=s.t0-net.now();if(r>0)timer=setTimeout(teken,r+5)}
     if(s.g==='klap'&&s.ph==='uitslag'&&s.tu){const r=s.tu+KB.ONTHUL-net.now();if(r>0)timer=setTimeout(teken,r+30)}};
   root.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-box]');if(b&&!lok[s.k]){const t=net.now();if(t<s.t0+1200)return;/* de eerste tel telt niet, tegen per ongeluk drukken */stuur({box:t});teken();return}

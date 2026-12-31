@@ -285,3 +285,142 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .qz.n2 .qz-o{justify-content:flex-start;padding-left:70px}
 .qzt-q button{font-size:19px}.qzt-q.n2 button{font-size:34px}
 .qz.n2 .qz-wie>div,.qz.n2 .qz-wie .band{width:76px;height:76px}
+
+/* ===================== blufspel: tv ===================== */
+.bl{display:flex;flex-direction:column;gap:20px;height:988px;padding:34px 100px 30px}
+.bdub{position:absolute;z-index:5;top:20px;right:330px;background:var(--geel);color:#111;font-weight:900;font-size:30px;padding:8px 24px;transform:skewX(-12deg);animation:pof .5s both}
+.bboven{min-height:56px}
+.typ .bzin{flex:1;display:flex;align-items:center}
+.typ .bzin>span{display:block}
+.bsoort{display:inline-block;background:#ffffff1c;border-left:8px solid var(--geel);padding:8px 24px;font-size:32px;font-weight:700}
+.bzin{font-weight:900;font-size:76px;line-height:1.16;text-wrap:balance;animation:in .5s both}
+.bzin.bz2{font-size:46px;line-height:1.2;min-height:112px;animation:none}
+.bgat{display:inline-block;min-width:3.4em;padding:0 .3em;margin:0 .06em;border-bottom:.09em solid var(--geel);color:var(--geel);text-align:center;text-transform:uppercase;line-height:1.08;transition:background .3s,color .3s}
+.bgat u{text-decoration:none;display:inline-block;animation:bpuls 1.2s infinite}
+.bgat.vol{background:#ffd40026}
+.bgat.fout{color:#ff7469;border-color:#ff5a4e;background:#e1060030;text-decoration:line-through;text-decoration-thickness:.08em}
+.bgat.goed{color:#6df0a2;border-color:#19c25a;background:#19c25a30}
+@keyframes bpuls{50%{opacity:.25}}
+.bmid{display:grid;justify-items:start;gap:14px;min-height:150px;align-content:start}
+.bdoe{font-size:42px;color:var(--zacht);line-height:1.25}
+.bwacht{font-weight:900;font-size:56px;color:var(--geel);min-height:68px}
+.bwacht.onder{position:absolute;left:0;right:0;bottom:176px;text-align:center;font-size:40px;min-height:0;text-shadow:0 2px 12px #000}
+.bonder{display:flex;align-items:center;gap:26px;min-height:124px}
+.brij{display:flex;gap:16px;flex:1}
+.bp{flex:1;max-width:310px;display:grid;grid-template-columns:84px 1fr;grid-template-rows:1fr 1fr;column-gap:14px;background:#0d0f14cc;border-bottom:8px solid #3a3f4d;padding:12px 16px;opacity:.5;transition:opacity .3s,background .3s,border-color .3s}
+.bp .band{width:84px;height:84px;grid-row:1/3;align-self:center}
+.bp b{font-weight:900;font-size:36px;align-self:end;line-height:1.05}
+.bp small{font-size:26px;font-weight:700;color:var(--zacht);align-self:start;line-height:1.15}
+.bp.ja{opacity:1;border-color:var(--k);background:#171a22}
+.bp.ja small{color:#5fe394}
+.bp small em{font-style:normal;font-weight:900;font-size:34px;color:var(--geel);margin-right:6px}
+.onth .bp.ja small{color:var(--zacht)}
+.bp.plop{animation:bpunt .5s}
+@keyframes bpunt{40%{transform:translateY(-14px) scale(1.06);background:#3a2d00}}
+.bklok{width:170px;text-align:right;font-weight:900;font-size:104px;line-height:1}
+.bklok.rood{color:#ff5a4e;animation:bpuls .5s infinite}
+.bbalk{position:absolute;left:0;bottom:0;height:12px;background:var(--red);width:100%;transform-origin:0 0}
+/* de kaarten met antwoorden */
+.bkaarten{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;align-content:center}
+.bk{position:relative;display:flex;align-items:center;gap:22px;min-height:132px;padding:10px 20px 10px 0;background:#20242f;font-weight:900;transition:opacity .35s,transform .35s,background .3s,box-shadow .3s}
+.bk>i{flex:none;width:92px;align-self:stretch;display:grid;place-items:center;background:#ffffff14;font-style:normal;font-size:54px;transition:background .3s}
+.bkt{flex:1;min-width:0}
+.bkt span{display:block;text-transform:uppercase;line-height:1.07;overflow-wrap:anywhere}
+.bkt .g{font-size:50px}.bkt .m{font-size:40px}.bkt .k{font-size:32px}
+.bkt small{display:block;font-size:26px;font-weight:700;color:#ffffffd9;margin-top:4px}
+.bkt small:empty{display:none}
+.bk.nw{animation:pof .45s both}
+.bwie{display:flex;gap:4px;flex:none}
+.bwie>div{width:78px;text-align:center;animation:bplop .4s both}
+.bwie .band{width:68px;height:68px;margin:0 auto}
+.bwie b{display:block;font-size:20px;font-weight:700;line-height:1.15;white-space:nowrap}
+@keyframes bplop{from{transform:scale(0) rotate(-50deg)}60%{transform:scale(1.25)}}
+.bk em{position:absolute;left:-16px;top:-22px;z-index:2;font-style:italic;font-weight:900;font-size:30px;line-height:1;letter-spacing:.03em;padding:5px 13px;border:4px solid;background:#0b0c12;transform:rotate(-6deg);pointer-events:none}
+.bk em:empty{display:none}
+.bk.fout em{color:#ff6a5e;animation:bstempel .45s .25s both}
+.bk.goed em{color:#6df0a2;animation:bstempel .45s .25s both}
+@keyframes bstempel{from{transform:rotate(-6deg) scale(3);opacity:0}}
+.bkaarten.focus .bk{opacity:.2}
+.bkaarten.focus .bk.nu{opacity:1;transform:scale(1.045);z-index:3;box-shadow:0 0 0 6px var(--geel),0 22px 60px #000c}
+.bk.fout{background:#4a1311}.bk.fout>i{background:var(--red)}
+.bk.goed{background:#0f8f43}.bk.goed>i{background:#19c25a;color:#06260f}
+.bkaarten.focus .bk.nu.goed{box-shadow:0 0 0 6px #6df0a2,0 22px 60px #000c}
+.bkaarten.focus .bk.nu.fout{box-shadow:0 0 0 6px #ff5a4e,0 22px 60px #000c}
+.bk.stil{background:#171a21}.bk.stil .bkt span,.bk.stil>i{color:#8d949e}
+.bweet{min-height:60px;font-size:30px;line-height:1.25;font-weight:700;color:#d9ffe7;border-left:8px solid var(--groen);padding:10px 22px;background:#19c25a22;opacity:0;transform:translateY(12px);transition:.5s}
+.bweet.aan{opacity:1;transform:none}
+.bflits{position:absolute;inset:0;z-index:7;display:grid;place-items:center;font-weight:900;font-style:italic;font-size:250px;letter-spacing:-.02em;text-shadow:0 10px 70px #000;pointer-events:none;animation:bflits 1.1s both}
+.bflits.n{color:#ff4b3e}.bflits.e{color:#5fe394}
+@keyframes bflits{0%{transform:scale(2.4) rotate(-6deg);opacity:0}18%{transform:scale(1) rotate(-6deg);opacity:1}70%{transform:scale(1.04) rotate(-6deg);opacity:1}100%{transform:scale(1.1) rotate(-6deg);opacity:0}}
+.bbanner{position:absolute;left:0;right:0;top:40%;z-index:6;text-align:center;font-weight:900;font-style:italic;font-size:150px;line-height:1;color:var(--geel);text-shadow:0 8px 50px #000,0 0 6px #000;pointer-events:none;opacity:0}
+.bbanner.aan{animation:bban 3s 1.2s both}
+@keyframes bban{0%{opacity:0;transform:scale(1.6)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+/* uitleg */
+.bl.uit{display:grid;grid-template-columns:1.2fr 1fr;gap:70px;align-items:start;padding-top:44px}
+.bu-l h1{font-size:86px;white-space:nowrap}
+.bu-sub{font-size:38px;color:var(--zacht);margin:14px 0 30px;max-width:900px}
+.bu-l ol{list-style:none;padding:0;display:grid;gap:22px}
+.bu-l li{display:grid;grid-template-columns:96px 1fr;gap:26px;align-items:center;animation:in .5s both}
+.bu-l li:nth-child(1){animation-delay:.3s}.bu-l li:nth-child(2){animation-delay:.7s}.bu-l li:nth-child(3){animation-delay:1.1s}
+.bu-l li>b{width:96px;height:96px;display:grid;place-items:center;background:var(--red);font-weight:900;font-size:64px;transform:skewX(-10deg)}
+.bu-l li div{font-size:34px;line-height:1.25;color:#e6e8ee}
+.bu-l strong{display:block;font-weight:900;font-size:50px;color:#fff;line-height:1.1}
+.bu-r{display:grid;gap:22px;padding-top:26px}
+.bu-vb{position:relative;background:#0d0f14e6;border-top:8px solid var(--geel);padding:28px 34px 34px}
+.bu-vb small{display:block;font-size:26px;font-weight:700;color:var(--geel);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.bu-vb p{font-weight:900;font-size:50px;line-height:1.22}
+.bu-gat{position:relative;display:inline-block;width:7.2em;height:1.15em;vertical-align:bottom;border-bottom:.09em solid var(--geel)}
+.bu-gat i{position:absolute;inset:0;text-align:center;font-style:normal;text-transform:uppercase;color:var(--geel);opacity:0;animation:bu3 9s infinite}
+.bu-gat i:nth-child(2){animation-delay:3s}.bu-gat i:nth-child(3){animation-delay:6s;color:#6df0a2}
+@keyframes bu3{0%{opacity:0}3%,30%{opacity:1}33.3%,100%{opacity:0}}
+.bu-st{position:absolute;right:26px;top:-34px;width:260px;height:80px}
+.bu-st em{position:absolute;right:0;top:0;font-style:italic;font-weight:900;font-size:50px;line-height:1;padding:8px 20px;border:6px solid;color:#ff6a5e;background:#0b0c12;transform:rotate(5deg);opacity:0;animation:bu4 9s infinite}
+.bu-st em:nth-child(2){animation-delay:3s}.bu-st em.e{animation-delay:6s;color:#6df0a2}
+@keyframes bu4{0%,13%{opacity:0;transform:rotate(5deg) scale(3)}17%,30%{opacity:1;transform:rotate(5deg) scale(1)}33.3%,100%{opacity:0;transform:rotate(5deg) scale(1)}}
+.bu-x{display:grid;gap:14px}
+.bu-x div{background:#ffffff12;padding:20px 28px;font-size:32px;line-height:1.25}
+.bu-x b{display:block;font-weight:900;font-size:38px}
+.bu-x .wk{background:none;padding:4px 28px;color:var(--zacht);font-size:30px}
+/* einduitslag */
+.bl.eind{display:grid;grid-template-columns:1.3fr 1fr;gap:50px;align-items:start;padding-top:40px}
+.btab{display:grid;gap:12px}
+.br{display:grid;grid-template-columns:80px 100px 1fr auto 150px;align-items:center;gap:20px;background:#171a22;height:136px;padding-right:26px;font-weight:900;font-size:52px;border-left:12px solid var(--k);opacity:0;transform:translateX(-70px);transition:opacity .5s,transform .5s}
+.br.aan{opacity:1;transform:none}
+.br .band{width:100px;height:100px}.br i{font-style:normal;text-align:center}
+.br span{font-size:25px;font-weight:700;color:var(--zacht);text-align:right;line-height:1.2}
+.br u{text-decoration:none;text-align:right;color:var(--geel)}.br u small{display:block;font-size:24px;color:var(--zacht);font-weight:700}
+.br.een{height:168px;font-size:64px;background:linear-gradient(90deg,#4a3900,#171a22 70%)}
+.br.een .band{width:124px;height:124px}.br.een{grid-template-columns:80px 124px 1fr auto 150px}
+.bzij{display:grid;gap:22px;align-content:start}
+.bprijs,.bshots{display:grid;gap:10px;opacity:0;transform:translateY(20px);transition:.5s}
+.bprijs.aan,.bshots.aan{opacity:1;transform:none}
+.bprijs>div{background:#ffffff12;padding:14px 24px;border-left:8px solid var(--geel)}
+.bprijs small{display:block;font-size:24px;font-weight:700;color:var(--geel);text-transform:uppercase;letter-spacing:.08em}
+.bprijs b{font-weight:900;font-size:42px;margin-right:14px}.bprijs span{font-size:28px;color:var(--zacht)}
+.bshots h3{font-weight:900;font-size:40px}
+.bshots p{font-size:32px;line-height:1.25;background:#ffffff12;padding:14px 22px}
+.bshots p b{font-weight:900}
+.bnoot{grid-column:1/-1;color:var(--zacht);font-size:30px;opacity:0;transition:.5s}.bnoot.aan{opacity:1}.bshots p.rood{background:#4a1311}.bshots p.ja{background:#0f8f43;animation:in .4s both}.bshots p.ja.rood{background:#8e1512}
+/* ===================== blufspel: telefoon ===================== */
+.btijd{height:8px;background:#ffffff22;flex:none}.btijd i{display:block;height:100%;background:var(--red);transform-origin:0 0}
+.tm .bt-soort{color:var(--geel);font-weight:700}
+.tm .bt-zin{font-size:25px;line-height:1.22}
+.tm p.bt-zin{color:#fff;font-weight:700;font-size:18px}
+.bt-zin .bgat{min-width:2.8em}
+.tm .bt-let{color:#111;background:var(--geel);padding:10px 12px;font-weight:700}
+.bt-kop{font-weight:900;font-size:26px;text-align:center;margin-top:auto}
+.bt-mijn{background:#fff;color:#111;font-weight:900;font-size:28px;line-height:1.15;text-transform:uppercase;text-align:center;padding:24px 14px;overflow-wrap:anywhere}
+.tm .bt-wacht{text-align:center;min-height:25px}
+.bt-wacht+.kn{margin-bottom:auto;justify-content:center;border-left:0;background:none;border:2px solid #565b69;min-height:52px;font-size:17px}
+.bt-hulp{justify-content:center;border-left:0!important;background:none!important;border:2px solid #565b69!important;font-size:17px!important}
+.bt-o{text-align:left}
+.bt-o i{flex:none;width:38px;height:38px;display:grid;place-items:center;background:#ffffff1c;font-style:normal;font-weight:900}
+.bt-o span{text-transform:uppercase;font-weight:900;overflow-wrap:anywhere;min-width:0}
+.bt-o.aan i{background:#111;color:#fff}
+.bt-f{padding:14px 16px;border-left:8px solid #565b69;background:var(--pan);animation:in .4s both}
+.bt-f b{display:block;font-weight:900;font-size:23px;line-height:1.15}.bt-f span{color:var(--zacht);font-size:17px}
+.bt-f.groen{border-color:var(--groen);background:#0f3d22}.bt-f.rood{border-color:var(--red);background:#4a1311}.bt-f.grijs{opacity:.8}
+.bt-f.wit{background:#fff;color:#111;border-color:var(--geel)}.bt-f.wit span{color:#333}
+/* ===================== blufspel: bediening ===================== */
+.baas .bb-zeg{color:#fff;border-left:4px solid var(--geel);padding-left:12px}
+.baas .bb-let{color:#111;background:var(--geel);padding:10px 12px}

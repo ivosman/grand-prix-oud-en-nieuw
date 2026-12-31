@@ -508,3 +508,184 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 /* ===================== blufspel: bediening ===================== */
 .baas .bb-zeg{color:#fff;border-left:4px solid var(--geel);padding-left:12px}
 .baas .bb-let{color:#111;background:var(--geel);padding:10px 12px}
+
+/* ===== Jeopardy: hoort bij jeopardy.js. Alle namen beginnen met j, behalve wat uit style.css hergebruikt wordt (st kop balk tab pod shots tel1 th tm mid kn hfd chips tijd tl weg). ===== */
+.jst[hidden],.jtel1[hidden],.jst .balk[hidden]{display:none!important}
+.jst{z-index:20}
+/* ---------- tv: toren met de tussenstand ---------- */
+.jt{position:absolute;left:40px;top:122px;width:390px}
+.jt h3{font-weight:900;font-size:28px;text-transform:uppercase;letter-spacing:.06em;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#0d0f14e6;border-bottom:4px solid var(--red)}
+.jt h3 small{font-size:24px;font-weight:700;color:var(--zacht);text-transform:none;letter-spacing:0}
+.jr{position:absolute;left:0;top:68px;width:100%;height:100px;display:grid;grid-template-columns:40px 76px 1fr auto;align-items:center;gap:12px;background:#171a22;border-left:10px solid var(--k);padding-right:18px;font-weight:900;font-size:36px;transition:transform .6s cubic-bezier(.2,.8,.2,1),background .3s,opacity .3s,color .3s}
+.jr i{font-style:normal;text-align:right;font-size:30px;color:var(--zacht)}
+.jr .band{width:76px;height:76px}
+.jr b{transition:transform .2s;white-space:nowrap}
+.jr span{font-size:42px;text-align:right;transition:color .3s}
+.jr em{position:absolute;left:150px;bottom:9px;font-style:normal;font-size:21px;font-weight:700;color:var(--geel);text-transform:uppercase;letter-spacing:.06em;line-height:1}
+.jr.kz b,.jr.nu b,.jr.uit b{transform:translateY(-13px)}
+.jr.kz{background:#262b3a}
+.jr.nu{background:#fff;color:#111}.jr.nu i{color:#555}.jr.nu em{color:#0b6b30}
+.jr.uit{opacity:.5}.jr.uit em{color:#ff6a5e}
+.jr.op span{color:#5fe394}.jr.neer span{color:#ff6a5e}
+.jr.nu.op span{color:#0b6b30}.jr.nu.neer span{color:#c20d06}
+/* ---------- tv: het middenvlak ---------- */
+.jm{position:absolute;left:470px;right:40px;top:112px;bottom:36px}
+.jst.zonder .jt{display:none}.jst.zonder .jm{left:100px;right:100px}
+.jv{position:absolute;inset:0}
+.jsub{font-size:40px;color:var(--zacht);max-width:1500px;text-wrap:balance}
+.juitleg{display:grid;grid-template-columns:1.4fr 1fr;gap:26px 70px;align-content:start;padding-top:16px}
+.juitleg h1{grid-column:1/-1;font-size:140px}
+.juitleg ol{list-style:none;padding:0;display:grid;gap:22px;font-size:39px;line-height:1.18}
+.juitleg li{padding-left:30px;border-left:8px solid var(--red);animation:in .5s both}
+.juitleg aside{background:#ffffff12;padding:32px 38px;font-size:34px;display:grid;gap:10px;align-content:start}
+.juitleg aside b{font-weight:900;font-size:40px;display:block;margin-top:8px}
+.jlamp{display:inline-flex;gap:14px;background:#0b0c10;padding:16px 20px;border-radius:14px;flex:none}
+.jlamp i{width:64px;height:64px;border-radius:50%;background:#2a1012}
+.jlamp i.aan,.jlamp.aan i{background:radial-gradient(circle at 40% 35%,#ff7b6e,#f01206 55%);box-shadow:0 0 44px #f01206}
+.jlamp.jgroot{gap:26px;padding:30px 36px;border-radius:24px}.jlamp.jgroot i{width:150px;height:150px}
+.jtest{display:grid;justify-items:center;align-content:center;gap:30px;text-align:center}
+.jrij5{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;width:100%}
+.jrij5>div{text-align:center;font-weight:900;font-size:40px;opacity:.45;transition:.3s}
+.jrij5 .band{width:140px;height:140px;margin:0 auto 8px}
+.jrij5 b{display:block}
+.jrij5 small{display:block;font-size:26px;font-weight:700;color:var(--zacht);min-height:32px}
+.jrij5 .ja{opacity:1}.jrij5 .ja small{color:#5fe394}.jrij5 .mis{opacity:1}.jrij5 .mis small{color:#ff6a5e}.jrij5 .mis .band{filter:grayscale(1)}
+.jres{display:grid;gap:12px;width:1100px}
+.jres>div{display:grid;grid-template-columns:70px 90px 1fr auto;align-items:center;gap:20px;height:108px;background:#171a22;border-left:10px solid var(--k);padding-right:30px;font-weight:900;font-size:46px;text-align:left;animation:in .5s both}
+.jres i{font-style:normal;text-align:center}.jres .band{width:90px;height:90px}.jres .mis{background:#1d1416}.jres .mis span{color:#ff6a5e;font-size:36px}
+/* het bord */
+.jbord{display:grid;grid-template-rows:1fr auto;gap:12px}
+.jgrid{display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:118px repeat(4,1fr);gap:12px;perspective:1600px}
+.jgrid h2{display:grid;place-items:center;text-align:center;background:var(--red);font-weight:900;font-size:35px;line-height:1.04;padding:6px 14px 10px;text-wrap:balance;clip-path:polygon(0 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%)}
+.jvak{position:relative;display:grid;place-items:center;background:linear-gradient(180deg,#2a3042,#171a22);border-top:6px solid #6b7183;font-weight:900;font-size:100px;line-height:1;animation:jflip .5s both}
+@keyframes jflip{from{transform:rotateX(90deg);opacity:0}}
+.jvak.op{background:#0e1016;border-top-color:var(--k,#2a2e3a);animation:none}
+.jvak.op>b{font-size:36px;color:#565b69;position:absolute;left:14px;top:10px}
+.jvak.op .band{width:104px;height:104px;opacity:.9}
+.jvak.net{animation:jnet .7s both}@keyframes jnet{from{transform:scale(1.2);filter:brightness(2.4)}}
+.jwie{font-size:40px;text-align:center;height:52px;color:var(--zacht)}.jwie b{font-weight:900}
+/* dubbele vraag */
+.jdub{display:grid;align-content:center;justify-items:center;gap:26px;text-align:center;background:linear-gradient(135deg,#6b21a8,#2a0d47);animation:pof .5s both}
+.jdub small{font-size:40px;font-weight:700;color:#e9d5ff}
+.jdub h1{font-size:190px;font-style:italic}
+.jdw{display:flex;align-items:center;gap:30px;text-align:left;background:#0d0f14cc;padding:20px 48px 20px 24px;border-left:12px solid var(--k);animation:in .5s .5s both}
+.jdw .band{width:170px;height:170px}.jdw b{display:block;font-weight:900;font-size:64px}.jdw span{font-size:40px;color:var(--zacht)}
+/* de vraag */
+.jvraag{display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr auto;gap:22px}
+.jvraag.metfoto{grid-template-columns:auto 1fr;column-gap:50px}
+.jvraag.metfoto .jqk,.jvraag.metfoto .jstat{grid-column:1/-1}
+.jqk{display:flex;align-items:center;font-weight:900;font-size:40px;height:72px}
+.jqk b{background:var(--red);height:72px;display:flex;align-items:center;padding:0 56px 0 28px;clip-path:polygon(0 0,100% 0,calc(100% - 28px) 100%,0 100%)}
+.jqk span{background:#fff;color:#111;height:72px;display:flex;align-items:center;padding:0 52px;margin-left:-20px;clip-path:polygon(28px 0,100% 0,calc(100% - 28px) 100%,0 100%)}
+.jqk em{font-style:normal;background:#7e22ce;height:72px;display:flex;align-items:center;padding:0 52px;margin-left:-20px;clip-path:polygon(28px 0,100% 0,calc(100% - 28px) 100%,0 100%)}
+.jfoto{height:100%;max-height:590px;max-width:560px;min-height:0;object-fit:contain;align-self:center;background:#fff;border:8px solid #fff;animation:pof .5s both}
+.jq{display:grid;align-items:center;min-height:0}
+.jq p{font-weight:900;font-size:76px;line-height:1.12;text-wrap:balance;animation:in .5s both}
+.jq p.lang{font-size:62px}
+.jvraag.metfoto .jq p{font-size:62px}.jvraag.metfoto .jq p.lang{font-size:52px}
+.jstat{height:200px;display:flex;align-items:center;gap:34px;background:#0d0f14cc;padding:0 34px;font-size:38px;color:var(--zacht);position:relative;overflow:hidden}
+.jdruk{font-weight:900;font-style:italic;font-size:120px;color:#fff;opacity:.12;line-height:1}
+.jdruk.nu{opacity:1;color:#5fe394;animation:pof .3s both}
+.jdruk.om{opacity:1;color:var(--geel)}
+.jstat .jtel{margin-left:auto;font-weight:900;font-size:104px;color:#fff;min-width:130px;text-align:right;line-height:1}
+.jstat.j-beurt,.jstat.j-solo{background:#fff;color:#111;padding:0}
+.jbeurt{display:flex;align-items:center;gap:30px;width:100%;height:100%;border-left:22px solid var(--k);padding:0 34px 0 26px;animation:in .35s both}
+.jbeurt .band{width:164px;height:164px;flex:none}
+.jbeurt>div>b{font-weight:900;font-size:96px;line-height:1;display:block}
+.jbeurt small{font-size:36px;font-weight:700;color:#444}
+.jbeurt ul{list-style:none;padding:0 0 0 30px;margin-left:10px;border-left:4px solid #ccc;font-size:32px;color:#333;display:grid;gap:2px;font-weight:700}
+.jbeurt ul b{font-weight:900}
+.jbeurt .jtel{color:#111}
+.jstat.j-antw{background:#0f8f43;color:#fff;gap:40px}
+.jantw small{display:block;font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.jantw b{font-weight:900;font-size:62px;line-height:1.08;display:block;text-wrap:balance}
+.jantw b.lang{font-size:44px}
+.jwin{margin-left:auto;display:flex;align-items:center;gap:18px;background:#0d0f14;padding:14px 26px 14px 14px;border-left:10px solid var(--k);flex:none;max-width:540px;animation:pof .4s .2s both}
+.jwin .band{width:96px;height:96px;flex:none}.jwin b{font-weight:900;font-size:64px;color:var(--geel);white-space:nowrap}.jwin span{font-size:28px;color:var(--zacht);line-height:1.15}
+.jwin.geen{border-left-color:#565b69;padding:20px 26px}
+.jfout{position:absolute;left:50%;top:40%;translate:-50% -50%;background:#c20d06;padding:20px 80px 28px;text-align:center;animation:jstamp 1.9s both;z-index:8;box-shadow:0 20px 80px #000a;white-space:nowrap}
+.jfout b{display:block;font-weight:900;font-style:italic;font-size:190px;line-height:1}.jfout span{font-size:52px;font-weight:900}
+@keyframes jstamp{0%{transform:rotate(-4deg) scale(2.2);opacity:0}12%{transform:rotate(-4deg) scale(1);opacity:1}82%{transform:rotate(-4deg) scale(1);opacity:1}100%{transform:rotate(-4deg) scale(1);opacity:0}}
+/* slotvraag */
+.jslot{display:grid;justify-items:center;align-content:center;gap:26px;text-align:center}
+.jslot>small{font-weight:900;font-size:48px;background:var(--red);padding:8px 44px;transform:skewX(-12deg)}
+.jslot h1{font-size:190px;animation:pof .5s both}
+.jvraag .jrij5 .band{width:96px;height:96px}.jvraag .jrij5>div{font-size:32px}.jvraag .jrij5 small{font-size:24px}
+.jvraag:has(.jrij5) .jstat{height:130px}.jvraag:has(.jrij5) .jstat .jtel{margin-left:0;order:-1;min-width:150px;text-align:left}
+.jsuit{display:grid;grid-template-rows:auto 1fr;gap:24px}
+.jkaart{display:grid;align-content:center;justify-items:center;gap:36px;text-align:center}
+.jspeler{display:flex;align-items:center;gap:44px;text-align:left;background:#171a22;border-left:16px solid var(--k);padding:30px 60px 30px 36px;min-width:1000px;max-width:1340px;animation:in .5s both}
+.jspeler .band{width:240px;height:240px;flex:none}.jspeler b{font-weight:900;font-size:84px;line-height:1;display:block}.jspeler small{font-size:32px;color:var(--zacht);font-weight:700}
+.jspeler q{display:block;font-weight:900;font-size:72px;line-height:1.1;quotes:"“" "”";overflow-wrap:anywhere}
+.jstempel{display:flex;align-items:center;gap:30px;padding:14px 48px;animation:pof .4s both}.jstempel.goed{background:#0f8f43}.jstempel.fout{background:#c20d06}
+.jstempel b{font-weight:900;font-style:italic;font-size:96px;line-height:1.1}.jstempel span{font-size:44px;font-weight:700}
+.jkaart .jantw{background:#0f8f43;padding:40px 70px;animation:pof .5s both}.jkaart .jantw b{font-size:104px}
+.jeind{padding-top:24px}
+/* ---------- telefoon ---------- */
+.jhoud{position:relative}
+.jtel1{position:absolute;inset:0;z-index:6}
+.jtel1 .th span{font-variant-numeric:tabular-nums}
+.jbuz{flex:1;min-height:280px;border:0;width:100%;border-radius:28px;display:grid;place-content:center;gap:12px;text-align:center;color:#fff;padding:20px;touch-action:none;-webkit-touch-callout:none}
+.jbuz b{font-weight:900;font-style:italic;font-size:min(22vw,96px);line-height:1}
+.jbuz small{font-size:18px;font-weight:700;line-height:1.3;max-width:26ch;margin:0 auto}
+.jbuz.open{background:radial-gradient(circle at 50% 40%,#ff3b2f,#d40b04 60%,#8a0702);box-shadow:inset 0 0 0 6px #fff}
+.jbuz.open:active{filter:brightness(1.35)}
+.jbuz.dicht{background:#20242f;color:#8a90a1}
+.jbuz.straf{background:#4a1311;color:#ffb4ad;animation:schud .4s}
+.jtel1 .tm:has(.jij){background:#0f8f43}.jtel1 .tm:has(.jij) p{color:#fff}.jtel1 .mid.jij h2{font-size:44px}
+.jtel1 .tm:has(.jfoutm){background:#4a1311}.jtel1 .tm:has(.jfoutm) p{color:#ffd5d1}
+.jmini{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px}
+.jmini span{font-size:12px;font-weight:700;line-height:1.1;text-align:center;align-self:end;color:var(--zacht);overflow-wrap:anywhere;hyphens:auto;padding-bottom:2px}
+.jmini button{border:0;background:#262b3a;min-height:58px;font-weight:900;font-size:21px;border-top:4px solid var(--red);padding:0}
+.jmini button[disabled]{opacity:.18;border-top-color:#565b69}.jmini button.aan{background:#fff;color:#111}
+.jinz{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;gap:10px;text-align:center}
+.jinz b{font-weight:900;font-size:64px;font-variant-numeric:tabular-nums}.jinz button{height:76px;border:0;background:var(--pan);font-weight:900;font-size:40px;border-radius:50%}
+.jtel1 .chips{display:flex;gap:8px}.jtel1 .chips button{flex:1;background:none;border:2px solid #565b69;min-height:50px;font-weight:700}
+.jtel1 .mid .kn{margin-top:10px}
+/* ---------- bediening ---------- */
+.jbaas{font-size:17px}
+.jbaas.vast.actief{position:fixed;inset:0;z-index:30;overflow:auto;background:var(--bg);padding:12px;display:grid;gap:12px;align-content:start}
+.jbaas.vast.rust{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px;background:linear-gradient(transparent,var(--bg) 35%)}
+.jbaas.vast.rust:empty{display:none}
+.jbaas:not(.vast){display:grid;gap:12px}
+.jbaas section{background:var(--pan);padding:16px;display:grid;gap:12px;max-width:640px;width:100%;margin:0 auto}
+.jbaas h2{font-weight:900;font-size:24px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.jbaas h2 small{font-size:15px;font-weight:700;color:var(--zacht)}.jbaas h2 small.laat{color:var(--geel)}
+.jbaas h3{font-weight:900;font-size:21px;line-height:1.15}
+.jbaas p{color:var(--zacht)}
+.jstand{display:flex;flex-wrap:wrap;gap:6px}
+.jstand span{background:#0d0f14;border-left:6px solid var(--k);padding:4px 10px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}.jstand b{font-weight:900;font-variant-numeric:tabular-nums}
+.jstand i{width:9px;height:9px;border-radius:50%;background:#8e1512}.jstand .aan i{background:var(--groen)}
+.jqa{background:#0d0f14;padding:12px 14px;display:grid;gap:8px}.jqa p{color:#fff;font-size:17px}.jqa b{color:var(--geel);font-weight:900;font-size:22px;line-height:1.2}
+.jgf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jgf button{min-height:92px;border:0;font-weight:900;font-size:28px}.jgf .kn{min-height:56px;font-size:18px;border-left:8px solid #565b69}
+.jfoutk{background:#c20d06}.jgoedk{background:#0f8f43}
+.jwie2{color:#fff!important;font-weight:900;font-size:24px;line-height:1.15;border-left:8px solid var(--k);padding-left:12px}
+.jlive{color:#fff!important;font-weight:700}
+.jkl{font-size:15px}
+.jsp{display:flex;flex-wrap:wrap;gap:8px}.jsp button{flex:1;min-width:88px;min-height:50px;background:#0d0f14;border:0;border-left:6px solid var(--k);font-weight:700}
+.jcorr{display:grid;grid-template-columns:1fr auto 64px 64px;gap:8px;align-items:center;font-variant-numeric:tabular-nums}.jcorr button{min-height:44px;background:none;border:2px solid #565b69;font-weight:700}
+.jbaas .kn.rust{border-left-color:#8e1512}
+.jbaas ol{padding:0;list-style:none;display:grid;gap:6px;font-size:19px}.jbaas ol small{color:var(--zacht)}
+.jbaas button[disabled]{opacity:.4}
+/* schatvraag */
+.jqk em.jsch{background:#1464d8}
+.jdruk.jblauw{opacity:1;color:#6cb2ff;font-size:96px}
+.jr.bin em{color:#5fe394}
+.jgok{display:none}
+.jonthul .jq{align-content:center;gap:18px}
+.jonthul .jq p,.jvraag.metfoto.jonthul .jq p{font-size:40px;animation:none;color:var(--zacht)}
+.jonthul .jgok{display:grid;gap:8px}
+.jgok>div{display:grid;grid-template-columns:76px 1fr auto 250px 130px;align-items:center;gap:18px;height:84px;background:#171a22;border-left:10px solid var(--k);padding-right:20px;font-weight:900;font-size:40px;animation:in .45s both}
+.jgok .band{width:70px;height:70px;margin-left:8px}
+.jgok span{font-size:52px;text-align:right;font-variant-numeric:tabular-nums}
+.jgok small{font-size:28px;font-weight:700;color:var(--zacht)}
+.jgok u{text-decoration:none;text-align:right;color:var(--geel)}
+.jgok .ok{background:#0b5b2b}.jgok .ok small{color:#c9f5d9}
+.j-antw .jantw,.j-antw .jwin{animation:in .5s both}
+.jwin span b{display:block;font-size:44px;line-height:1.1}
+.jgetal{background:#fff;color:#111;font-weight:900;font-size:56px;min-height:84px;display:grid;place-items:center;font-variant-numeric:tabular-nums}.jgetal small{font-size:20px;font-weight:700;color:#777}
+.jtoets{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:250px}.jtoets button{border:0;background:var(--pan);font-weight:900;font-size:30px}.jtoets button:active{background:#3a3f4d}
+.jbaas .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.jbaas .chips button{flex:1;background:none;border:2px solid #565b69;min-height:46px;padding:6px 12px;font-weight:700}.jbaas .chips .aan{background:#fff;color:#111;border-color:#fff}
+.jsp .aan{background:#fff;color:#111}
+.jlaat{color:var(--geel)!important}
+.jdruk,.jwin>b,.jwin>.band{flex:none}.jwin>span{min-width:0}.jstat>span:not(.jtel){min-width:0}

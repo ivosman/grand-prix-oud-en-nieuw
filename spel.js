@@ -1056,3 +1056,332 @@ function QuizBaas(s,h){const n=h.net.now(),nm=id=>(s.pl.find(p=>p.id===id)||{}).
     case 'eind':{const T=qzPod(s.lijst.length),klaar=(s.t0||0)+T.win+600;if(n<klaar)h.straks(klaar-n+30);const R=Object.keys(s.rol||{}),open=R.filter(i=>!s.geef[i]&&!s.keus[i]).map(nm),punt=R.filter(i=>s.keus[i]==='punt').map(nm);
       return `<h2>Vul deze uitslag in bij je scorebord</h2><ol>${s.lijst.map(r=>`<li><b>${r.pl}. ${esc(nm(r.id))}</b></li>`).join('')}</ol>${punt.length?`<p><b>${esc(en(punt))} koos 1 strafpunt.</b> Trek dat af in het scorebord.</p>`:''}${R.length?`<p>${open.length?'Nog bezig met de shots: '+esc(en(open)):'Alle shots zijn uitgedeeld.'}</p>`:''}`+h.v('Terug naar het beginscherm')}}
   return null}
+
+/* ===== Jeopardy voor de telefoonspellen =====
+   Losse module: raakt de andere spellen niet aan en gebruikt eigen paden in de kamer.
+     j/s   openbare stand            j/x   geheim (antwoord voor de bediening, inzetten, druktijden)
+     j/in/<speler>  wat een telefoon instuurt     j/cmd  opdrachten van de bediening
+     j/eng  welk tv-scherm de baas is             j/zeg  alleen in de proefversie: wat een computerspeler "zegt"
+   Leest mee op s (spelers en kleuren) en aan (wie verbonden is) van de andere spellen.
+   Gebruikt uit core.js: hex licht esc uid norm parse komma PL0. Uit views.js: band Snd en. */
+
+const JT={open:12000,heropen:8000,beurt:10000,solo:15000,venster:400,typ:20000,slotq:45000,vroeg:1000,lamp:800};
+const jKey=(x,y)=>x+'-'+y;
+const jGetal=n=>(n<0?'−':'')+String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+$)/g,'.');
+const jPlus=n=>(n<0?'−':'+')+jGetal(Math.abs(n));
+const jPlek=(sc,ids)=>{const l=ids.map(id=>({id,p:sc[id]||0})).sort((a,b)=>b.p-a.p);l.forEach(r=>r.pl=1+l.filter(q=>q.p>r.p).length);return l};
+const jOver=s=>s.vals.reduce((n,k,x)=>n+k.filter((_,y)=>!(jKey(x,y) in s.used)).length,0);
+const JREGELS=s=>[
+  'Wie aan de beurt is, kiest een categorie en een bedrag',
+  'Ivo leest voor. Gaan de rode lampen uit? Druk dan op je telefoon. Te vroeg drukken blokkeert je knop',
+  'De snelste antwoordt hardop. Goed: bedrag erbij en jij kiest. Fout: bedrag eraf en de rest mag drukken',
+  s.schat?'Schatvraag (jaartal, procent of aantal): iedereen typt tegelijk een getal. Ernaast zitten kost niets':'Eén vak is de dubbele vraag: alleen de kiezer speelt, voor het dubbele bedrag',
+  'Bord leeg of 20 minuten voorbij? Dan volgt de slotvraag met eigen inzet'];
+const JMARGE=s=>['<b>Hoe precies moet het?</b>','Jaartallen: 15 jaar ernaast mag','Sterke drank: 1 of 2 procent ernaast mag','Bier: precies goed',...(s.schat?['<b>Dubbele vraag</b>','Alleen de kiezer speelt, voor het dubbele bedrag']:[]),'<b>Na afloop</b>','Je eindplaats levert '+(s.wk?.length?s.wk.slice(0,-1).join(', ')+' of '+s.wk[s.wk.length-1]:'')+' WK-punten op'];
+/* schatvraag: het veld estimate {answer, margin} uit programma.json, en anders gelezen uit de tekst "1500 (goed van 1485 tot en met 1515)" */
+const jNum=t=>parseFloat(String(t).replace(',','.'));
+const jSchat=q=>{if(q.double)return null;const e=q.estimate;if(e&&Number.isFinite(+e.answer)){const m=+e.margin||0,r=v=>Math.round(v*1000)/1000;return {doel:+e.answer,min:r(+e.answer-m),max:r(+e.answer+m)}}
+  const m=/^\s*(\d+(?:[.,]\d+)?)\s*(?:\(|$)/.exec(q.a);if(!m)return null;const r=/goed van (\d+(?:[.,]\d+)?) tot en met (\d+(?:[.,]\d+)?)/.exec(q.a),d=jNum(m[1]);return r?{doel:d,min:jNum(r[1]),max:jNum(r[2])}:{doel:d,min:d,max:d}};
+const jKomma=g=>String(g).replace('.',',');
+const jNaast=d=>d===0?'precies goed':jKomma(Math.round(d*10)/10)+' ernaast';
+const JSHOTS='De winnaar geeft 2 middelzware shots, de nummer 2 geeft 1 lichte. De laatste kiest: 1 middelzware shot of 1 strafpunt.';
+
+/* ---------- spelleider: draait op het tv-scherm ---------- */
+function JeoMotor(net,bord){
+  const ik=uid();let actief=false,s=null,x=null,klaar=0,inn={},pl=PL0.map(([id,n,c])=>({id,n,c}));const gezien=new Set(),laatst={};
+  const pids=()=>s.pl.map(p=>p.id);
+  const sync=()=>{net.set('j/s',JSON.stringify(s));net.set('j/x',JSON.stringify(x))};
+  const fase=extra=>{Object.assign(s,extra,{k:uid(),in:[]});sync()};
+  const sleutel=()=>jKey(s.cur.x,s.cur.y),waarde=()=>s.cur.v*(s.cur.dub?2:1);
+  const bewaar=()=>{x.vorige=JSON.stringify(s)};
+  const A={
+    start(o={}){s={g:'jeo',ph:'uitleg',k:uid(),in:[],pl,schat:o.schat!==false,titel:bord.title||'Jeopardy',cats:bord.categories.map(k=>k.name),vals:bord.categories.map(k=>k.clues.map(q=>+q.value)),
+        used:{},sc:Object.fromEntries(pl.map(p=>[p.id,0])),kz:null,begin:net.now(),cur:null,shots:bord.shots||JSHOTS,wk:bord.points||[5,4,3,2,1]};x={};sync()},
+    /* startprocedure: vijf lampen aan, op een willekeurig moment uit; de snelste kiest het eerste vak */
+    test(){if(!['uitleg','testuit'].includes(s.ph))return;x.bz={};x.vs={};const t=net.now()+1800;fase({ph:'test',tl:t,t0:Math.round(t+5*JT.lamp+700+Math.random()*2300),vs:[],res:null})},
+    bord(){if(!(['uitleg','testuit','bord'].includes(s.ph)||s.ph==='vraag'&&s.st==='antw'))return;if(!jOver(s))return A.slot();if(!s.kz)s.kz=pids()[0];fase({ph:'bord',cur:null,st:null,wie:null,a:null,fout:null})},
+    vak(o){if(s.ph!=='bord')return;const X=+o.x,Y=+o.y,q=bord.categories[X]?.clues[Y];if(!q||jKey(X,Y) in s.used)return;
+      x.h={q:q.q,a:q.a};x.bz={};x.bz0=0;x.sch=s.schat?jSchat(q):null;x.gok={};const cur={x:X,y:Y,v:+q.value,dub:!!q.double,schat:!!x.sch,cat:s.cats[X],q:q.q,img:q.img||''};
+      fase(cur.dub?{ph:'dub',cur}:{ph:'vraag',st:'lees',cur,uitg:[],wie:null,gaps:[],a:null,win:null,fout:null,gok:null})},
+    /* schatvraag: iedereen typt tegelijk een getal */
+    typ(){if(s.ph!=='vraag'||s.st!=='lees'||!s.cur.schat)return;x.gok={};const t=net.now()+300;fase({st:'typ',t0:t,tot:t+JT.typ})},
+    toon(){if(s.ph==='dub')fase({ph:'vraag',st:'solo',wie:s.kz,uitg:[],gaps:[],a:null,win:null,fout:null,tb:net.now()+JT.solo})},
+    open(){if(s.ph!=='vraag'||!['lees','om'].includes(s.st))return;x.bz={};x.bz0=0;const t=net.now()+300;fase({st:'open',t0:t,tot:t+JT.open,gedrukt:false,wie:null,fout:null})},
+    /* de bediening wijst zelf iemand aan: voor een lege telefoon, of als jullie toch op tafel slaan */
+    geef(o){if(s.ph==='vraag'&&['lees','open','om'].includes(s.st)&&pids().includes(o.p)&&!s.uitg.includes(o.p))fase({st:'beurt',wie:o.p,gaps:[],tb:net.now()+JT.beurt,gedrukt:false,fout:null})},
+    goed(){
+      if(s.ph==='vraag'&&['beurt','solo'].includes(s.st)){bewaar();const w=waarde();s.sc[s.wie]+=w;s.used[sleutel()]=s.wie;s.kz=s.wie;fase({st:'antw',a:x.h.a,win:s.wie,dlt:w,fout:null})}
+      else if(s.ph==='slotuit'&&s.r&&s.r.ok==null){bewaar();const n=x.inz[s.r.id]||0;s.sc[s.r.id]+=n;s.slotok[s.r.id]=1;fase({r:{...s.r,ok:true,inz:n}})}},
+    fout(){
+      if(s.ph==='vraag'&&['beurt','solo'].includes(s.st)){bewaar();const w=waarde(),p=s.wie;s.sc[p]-=w;const uitg=[...s.uitg,p],f={id:p,v:w,t:net.now()};
+        if(s.st==='solo'){s.used[sleutel()]='';fase({st:'antw',a:x.h.a,win:null,fout:f,uitg,wie:null})}
+        else if(uitg.length>=pids().length)fase({st:'om',uitg,fout:f,wie:null})
+        else{x.bz={};x.bz0=0;const t=net.now()+1600;fase({st:'open',uitg,fout:f,wie:null,t0:t,tot:t+JT.heropen,gedrukt:false})}}
+      else if(s.ph==='slotuit'&&s.r&&s.r.ok==null){bewaar();const n=x.inz[s.r.id]||0;s.sc[s.r.id]-=n;fase({r:{...s.r,ok:false,inz:n}})}},
+    antw(){if(s.ph==='vraag'&&s.st==='typ')return onthul();if(s.ph==='vraag'&&s.st!=='antw'){bewaar();if(!(sleutel() in s.used))s.used[sleutel()]='';fase({st:'antw',a:x.h.a,win:null,wie:null,fout:null})}},
+    slot(){if(!bord.final)return A.eind();if(['slotcat','slotq','slotuit','eind'].includes(s.ph))return;x.inz={};x.txt={};s.slotok={};s.max=Object.fromEntries(pids().map(p=>[p,Math.max(200,s.sc[p])]));fase({ph:'slotcat',cur:null,st:null,cat:bord.final.category})},
+    slotq(){if(s.ph!=='slotcat')return;pids().forEach(p=>{if(!(p in x.inz))x.inz[p]=0});x.h={q:bord.final.q,a:bord.final.a};const t=net.now()+2500;fase({ph:'slotq',q:bord.final.q,t0:t,tot:t+JT.slotq})},
+    slotdicht(){if(s.ph!=='slotq')return;fase({ph:'slotuit',vol:jPlek(s.sc,pids()).reverse().map(r=>r.id),i:-1,r:null,a:null})},
+    verder(){if(s.ph!=='slotuit'||(s.r&&s.r.ok==null))return;const i=s.i+1;
+      if(i<s.vol.length){const id=s.vol[i];fase({i,r:{id,txt:x.txt[id]||'',ok:null}})}else if(!s.a)fase({i,r:null,a:x.h.a});else A.eind()},
+    /* gelijk bedrag: wie de slotvraag goed had, gaat voor; daarna delen ze de plek */
+    eind(){const ok=s.slotok||{},l=jPlek(s.sc,pids()).sort((a,b)=>b.p-a.p||(ok[b.id]||0)-(ok[a.id]||0));l.forEach(r=>{r.pl=1+l.filter(q=>q.p>r.p||q.p===r.p&&(ok[q.id]||0)>(ok[r.id]||0)).length;r.bes=l.some(q=>q.id!==r.id&&q.p===r.p&&(ok[q.id]||0)!==(ok[r.id]||0))});fase({ph:'eind',cur:null,lijst:l})},
+    uit(){x={};fase({ph:'uit'})},
+    undo(){if(!x.vorige)return;const o=JSON.parse(x.vorige);x.vorige=null;x.bz={};x.bz0=0;s={...o,pl:s.pl,k:uid(),in:[]};
+      if(s.ph==='vraag'&&s.st==='open'){s.t0=net.now()+500;s.tot=s.t0+JT.heropen;s.gedrukt=false}if(s.st==='beurt'||s.st==='solo')s.tb=net.now()+JT.beurt;if(s.st==='typ')s.st='lees';sync()},
+    corr(o){if(o.p in s.sc){s.sc[o.p]+=Math.round(+o.d||0);sync()}},
+    kiezer(o){if(pids().includes(o.p)){s.kz=o.p;if(['uitleg','test','testuit'].includes(s.ph))s.kzv=true;sync()}}};
+  function onthul(){bewaar();const c=x.sch,v=s.cur.v,rij=pids().map(id=>{const g=x.gok[id];return g?{id,g:g.g,d:Math.abs(g.g-c.doel),ok:g.g>=c.min&&g.g<=c.max,t:g.t}:{id,g:null,d:null,ok:false,t:0}}).sort((a,b)=>(a.d??1e12)-(b.d??1e12)||a.t-b.t);
+    rij.forEach(r=>{if(r.ok)s.sc[r.id]+=v;delete r.t});const top=rij[0].g!=null?rij[0].id:null;if(top)s.kz=top;s.used[sleutel()]=top&&rij[0].ok?top:'';fase({st:'antw',a:x.h.a,win:null,wie:null,fout:null,gok:rij,dlt:v,tr:net.now()+500+rij.length*450})}
+  function doe(c){const f=A[c.a];if(!f||!s)return;if(c.a!=='start'&&s.ph==='uit')return;if(c.k&&c.k!==s.k)return;f(c.o||{})}
+  function invoer(pid,v){
+    if(s.ph==='test'){if(pid in x.bz||x.vs[pid])return;const d=typeof v.buzz==='number'?v.buzz-s.t0:-1;if(d<0){x.vs[pid]=1;s.vs.push(pid)}else x.bz[pid]=Math.round(d);s.in.push(pid);sync();return}
+    if(s.ph==='bord'){if(Array.isArray(v.vak)&&pid===s.kz)A.vak({x:v.vak[0],y:v.vak[1]});return}
+    if(s.ph==='vraag'&&s.st==='open'&&typeof v.buzz==='number'&&!s.uitg.includes(pid)&&!(pid in x.bz)){const nu=net.now();let t=v.buzz;if(t<s.t0||t>nu+50)t=nu;x.bz[pid]=t;if(!x.bz0){x.bz0=nu;s.gedrukt=true}s.in.push(pid);sync();return}
+    if(s.ph==='vraag'&&s.st==='typ'&&v.gok!=null){const g=jNum(v.gok);if(!Number.isFinite(g)||g<0||g>99999)return;x.gok[pid]={g,t:net.now()};x.gokT=net.now();if(!s.in.includes(pid))s.in.push(pid);sync();return}
+    if(s.ph==='slotcat'&&Number.isFinite(v.inzet)){x.inz[pid]=Math.max(0,Math.min(s.max[pid],Math.round(v.inzet)));if(!s.in.includes(pid))s.in.push(pid);sync();return}
+    if(s.ph==='slotq'&&typeof v.txt==='string'){x.txt[pid]=v.txt.trim().slice(0,60);if(!s.in.includes(pid))s.in.push(pid);sync()}}
+  function tik(nu){
+    if(s.ph==='test'){const n=Object.keys(x.bz).length+Object.keys(x.vs).length;
+      if((n>=pids().length&&nu>s.t0+500)||nu>s.t0+4000){const res=pids().map(id=>({id,d:x.bz[id]??null,vs:!!x.vs[id]})).sort((a,b)=>(a.d??1e9)-(b.d??1e9));
+        const w=res[0].d!=null?res[0].id:pids()[Math.floor(Math.random()*pids().length)];if(!s.kzv)s.kz=w;fase({ph:'testuit',res,loting:res[0].d==null})}}
+    else if(s.ph==='vraag'&&s.st==='typ'){if(nu>=s.tot||(s.in.length>=pids().length&&nu>=x.gokT+600))onthul()}
+    else if(s.ph==='vraag'&&s.st==='open'){
+      if(x.bz0&&nu>=x.bz0+JT.venster){const l=Object.entries(x.bz).sort((a,b)=>a[1]-b[1]),[wie,t]=l[0];fase({st:'beurt',wie,gaps:l.slice(1).map(([id,u])=>({id,d:Math.round(u-t)})),tb:nu+JT.beurt,gedrukt:false,fout:null})}
+      else if(!x.bz0&&nu>=s.tot)fase({st:'om',wie:null})}
+    else if(s.ph==='slotq'&&nu>=s.tot)A.slotdicht()}
+  function verwerk(){if(!actief||klaar<2||!s||s.ph==='uit')return;for(const pid of pids()){const v=parse(inn[pid]);if(v&&v.k===s.k&&v.id!==laatst[pid]){laatst[pid]=v.id;invoer(pid,v.v||{})}}}
+  net.on('j/eng',v=>{actief=v===ik});net.set('j/eng',ik);
+  net.on('s',v=>{const b=parse(v);if(!b?.pl)return;pl=b.pl;if(s&&JSON.stringify(s.pl)!==JSON.stringify(pl)){s.pl=pl;if(actief&&klaar>=2)sync()}});
+  const geladen=()=>{if(++klaar<2)return;if(!s)s={g:'jeo',ph:'uit',k:uid(),in:[],pl};x=x||{};if(s.ph==='uit')s.pl=pl;sync()};
+  let l1,l2;l1=net.on('j/s',v=>{if(klaar<2&&!l1?.d){s=parse(v);if(l1)l1.d=1;geladen()}});l2=net.on('j/x',v=>{if(klaar<2&&!l2?.d){x=parse(v);if(l2)l2.d=1;geladen()}});
+  net.on('j/cmd',v=>{if(!v||!actief||klaar<2)return;for(const k of Object.keys(v).sort()){if(gezien.has(k))continue;gezien.add(k);const c=parse(v[k]);net.weg('j/cmd/'+k);if(c&&net.now()-(c.t||0)<15000)doe(c)}});
+  net.on('j/in',v=>{inn=v||{};verwerk()});
+  const iv=setInterval(()=>{if(actief&&klaar>=2&&s&&s.ph!=='uit')tik(net.now())},50);
+  return {stop(){clearInterval(iv)},doe,get s(){return s},get x(){return x}}}
+
+/* ---------- geluid: eenvoudige tonen via Snd uit views.js; de geluidsspecialist mag ze vervangen ---------- */
+const JSnd={
+  vak(){Snd.t(520,.09,'square',.1);Snd.t(780,.16,'square',.1,.09)},
+  lamp(){Snd.t(392,.22,'square',.1)},
+  open(){Snd.t(880,.5,'square',.14)},
+  druk(){Snd.t(1250,.09,'square',.16);Snd.t(1250,.09,'square',.16,.12)},
+  goed(){Snd.t(660,.14,'triangle',.25);Snd.t(990,.14,'triangle',.25,.13);Snd.t(1320,.4,'triangle',.25,.26)},
+  fout(){Snd.t(196,.5,'sawtooth',.22,0,120)},
+  om(){Snd.t(330,.25,'square',.12);Snd.t(262,.5,'square',.12,.25)},
+  dubbel(){[392,523,659,784,1047].forEach((f,i)=>Snd.t(f,i===4?.9:.14,'sawtooth',.14,i*.12))},
+  tik(){Snd.t(900,.05,'square',.05)},
+  tel(){Snd.t(440,.12,'square',.08)},
+  slot(){[262,330,392,523].forEach((f,i)=>Snd.t(f,.5,'triangle',.2,i*.3))}};
+
+/* ---------- tv-scherm: eigen laag boven het gewone tv-beeld ---------- */
+function JeoTV(el,net,{fotos={}}={}){
+  const w=el.querySelector('.tvw')||el,st=document.createElement('div');st.className='st jst';st.hidden=true;
+  st.innerHTML='<header class="kop"><b>Jeopardy</b><span></span><i></i></header><aside class="jt"></aside><main class="jm"></main><div class="balk" hidden></div>';w.append(st);
+  const kopS=st.querySelector('.kop span'),jt=st.querySelector('.jt'),jm=st.querySelector('.jm'),balk=st.querySelector('.balk');
+  const $=q=>jm.querySelector(q),$$=q=>[...jm.querySelectorAll(q)];
+  const past=()=>{const f=Math.min(w.clientWidth/1920,w.clientHeight/1080)||.01;st.style.transform=`translate(${(w.clientWidth-1920*f)/2}px,${(w.clientHeight-1080*f)/2}px) scale(${f})`};new ResizeObserver(past).observe(w);past();
+  let s=null,o=null,scene='',stand='',aan={},toon={},lampN=-1,tel=-1,stop=false,plS='',netGespeeld='';
+  const P=id=>s.pl.find(p=>p.id===id),naam=id=>P(id)?.n||'?';
+  const foto=p=>p?(fotos[p]||p):'';
+  const lampen=(cls='')=>`<div class="jlamp ${cls}">${'<i></i>'.repeat(5)}</div>`;
+  const rij5=()=>`<div class="jrij5">${s.pl.map(p=>`<div data-r="${p.id}" style="--k:${hex(p.c)}">${band(p)}<b>${esc(p.n)}</b><small></small></div>`).join('')}</div>`;
+  /* toren links: de tussenstand binnen Jeopardy, zoals de standentoren van een uitzending */
+  const toren=()=>{const key=JSON.stringify(s.pl);if(key!==plS){plS=key;jt.innerHTML='<h3>Tussenstand<small></small></h3>'+s.pl.map(p=>`<div class="jr" data-p="${p.id}" style="--k:${hex(p.c)}"><i></i>${band(p)}<b>${esc(p.n)}</b><span></span><em></em></div>`).join('');toon={}}
+    const l=jPlek(s.sc||{},s.pl.map(p=>p.id));l.forEach((r,i)=>{const e=jt.querySelector(`[data-p="${r.id}"]`);if(!e)return;e.style.transform=`translateY(${i*112}px)`;e.querySelector('i').textContent=r.pl;
+      const uit=s.ph==='vraag'&&s.st!=='antw'&&(s.uitg||[]).includes(r.id),nu=s.ph==='vraag'&&s.wie===r.id&&['beurt','solo'].includes(s.st),kz=s.kz===r.id&&['bord','dub','testuit'].includes(s.ph);
+      e.classList.toggle('uit',uit);e.classList.toggle('nu',nu);e.classList.toggle('kz',kz);const bin=s.ph==='vraag'&&s.st==='typ'&&s.in.includes(r.id);e.classList.toggle('bin',bin);e.querySelector('em').textContent=uit?'fout':nu?'antwoordt':kz?'kiest':bin?'binnen':''});
+    const n=s.vals?jOver(s):0;jt.querySelector('h3 small').textContent=s.ph.startsWith('slot')?'slotvraag':n===1?'nog 1 vak':`nog ${n} vakken`};
+  const V={
+    uitleg:()=>`<div class="jv juitleg"><h1>Jeopardy</h1><ol>${JREGELS(s).map((r,i)=>`<li style="animation-delay:${.3+i*.3}s">${esc(r)}</li>`).join('')}</ol><aside>${JMARGE(s).map(r=>`<div>${r}</div>`).join('')}</aside></div>`,
+    test:()=>`<div class="jv jtest"><h1>Startprocedure</h1><p class="jsub">Druk op je telefoon zodra de lampen uitgaan. De snelste kiest het eerste vak.</p>${lampen('jgroot')}${rij5()}</div>`,
+    testuit:()=>`<div class="jv jtest"><h1>${esc(naam(s.kz))} kiest het eerste vak</h1><p class="jsub">${s.kzv?'Wie laatste staat in het klassement, mag beginnen. Hieronder de reactietijden.':s.loting?'Niemand was op tijd, dus het lot besliste':'De snelste na het doven van de lampen mag beginnen'}</p><div class="jres">${s.res.map((r,i)=>{const p=P(r.id);return `<div class="${r.d==null?'mis':''}" style="--k:${hex(p.c)};animation-delay:${i*.25}s"><i>${r.d==null?'✕':i+1}</i>${band(p)}<b>${esc(p.n)}</b><span>${r.vs?'valse start':r.d==null?'niet gedrukt':komma(r.d,3)+' s'}</span></div>`}).join('')}</div></div>`,
+    bord:()=>{const net_=o&&o.ph==='vraag'&&o.cur?jKey(o.cur.x,o.cur.y):'';return `<div class="jv jbord"><div class="jgrid" style="--n:${s.cats.length}">${s.cats.map(c=>`<h2>${esc(c)}</h2>`).join('')}${s.vals[0].map((_,y)=>s.cats.map((_,x)=>{const k=jKey(x,y),u=k in s.used,p=u&&s.used[k]?P(s.used[k]):null;
+      return `<div class="jvak ${u?'op':''} ${k===net_?'net':''}" data-v="${k}" style="${p?`--k:${hex(p.c)};`:''}animation-delay:${o&&o.ph==='vraag'?0:(x*.06+y*.09)}s"><b>${s.vals[x][y]}</b>${p?band(p):''}</div>`}).join('')).join('')}</div><p class="jwie"></p></div>`},
+    dub:()=>{const p=P(s.kz);return `<div class="jv jdub" style="--k:${hex(p.c)}"><small>${esc(s.cur.cat)} voor ${s.cur.v}</small><h1>Dubbele vraag</h1><div class="jdw">${band(p)}<div><b>Alleen ${esc(p.n)} speelt</b><span>Goed is ${jPlus(s.cur.v*2)}, fout is ${jPlus(-s.cur.v*2)}</span></div></div></div>`},
+    vraag:()=>`<div class="jv jvraag ${s.cur.img?'metfoto':''}"><div class="jqk"><b>${esc(s.cur.cat)}</b><span>${s.cur.dub?s.cur.v*2:s.cur.v}</span>${s.cur.dub?'<em>Dubbele vraag</em>':s.cur.schat?'<em class="jsch">Schatvraag</em>':''}</div>${s.cur.img?`<img class="jfoto" src="${esc(foto(s.cur.img))}" alt="">`:''}<div class="jq"><p class="${s.cur.q.length>95?'lang':''}">${esc(s.cur.q)}</p><div class="jgok"></div></div><div class="jstat"></div></div>`,
+    slotcat:()=>`<div class="jv jslot"><small>Slotvraag</small><h1>${esc(s.cat)}</h1><p class="jsub">Zet in op je telefoon. Je mag alles inzetten wat je hebt, en altijd minstens 200.</p>${rij5()}</div>`,
+    slotq:()=>`<div class="jv jvraag"><div class="jqk"><b>Slotvraag</b><span>${esc(s.cat)}</span></div><div class="jq"><p class="${s.q.length>95?'lang':''}">${esc(s.q)}</p></div><div class="jstat"><span class="jtel"></span><span>Typ je antwoord op je telefoon</span></div>${rij5()}</div>`,
+    slotuit:()=>`<div class="jv jsuit"><div class="jqk"><b>Slotvraag</b><span>${esc(s.cat)}</span></div><div class="jkaart"></div></div>`,
+    eind:()=>`<div class="jv jeind"><div class="tab pod">${s.lijst.map((r,i)=>{const p=P(r.id);return `<div style="--k:${hex(p.c)};animation-delay:${(s.lijst.length-i)*.7}s"><i>${r.pl}</i>${band(p)}<b>${esc(p.n)}</b><span>${jGetal(r.p)}<small>${r.bes?'gelijk, beslist door de slotvraag':'in Jeopardy'}</small></span></div>`}).join('')}</div><p class="shots">${esc(s.shots||JSHOTS)}</p></div>`};
+  const kaart=()=>{const e=$('.jkaart');if(!e)return;
+    if(s.a){e.innerHTML=`<div class="jantw"><small>Het goede antwoord</small><b>${esc(s.a)}</b></div>`;return}
+    if(!s.r){e.innerHTML='<h1>De antwoorden zijn binnen</h1><p class="jsub">We beginnen bij wie nu laatste staat</p>';return}
+    const p=P(s.r.id);e.innerHTML=`<div class="jspeler" style="--k:${hex(p.c)}">${band(p)}<div><b>${esc(p.n)}</b><small>antwoordde</small><q>${s.r.txt?esc(s.r.txt):'niets'}</q></div></div>${s.r.ok==null?'':`<div class="jstempel ${s.r.ok?'goed':'fout'}"><b>${s.r.ok?'Goed':'Fout'}</b><span>inzet ${jGetal(s.r.inz)}, dus ${jPlus(s.r.ok?s.r.inz:-s.r.inz)}</span></div>`}`};
+  const status=()=>{const e=$('.jstat');if(!e||s.ph!=='vraag')return;const p=s.wie&&P(s.wie);
+    e.className='jstat j-'+s.st;lampN=-1;tel=-1;const sch=s.cur.schat&&s.st==='antw'&&s.gok;$('.jv').classList.toggle('jonthul',!!sch);
+    if($('.jgok'))$('.jgok').innerHTML=sch?s.gok.map((r,i)=>{const q=P(r.id);return `<div class="${r.ok?'ok':''}" style="--k:${hex(q.c)};animation-delay:${(s.gok.length-1-i)*.45}s">${band(q)}<b>${esc(q.n)}</b><span>${r.g==null?'niets':jKomma(r.g)}</span><small>${r.g==null?'':jNaast(r.d)}</small><u>${r.ok?jPlus(s.dlt):''}</u></div>`}).join(''):'';
+    const top=sch&&s.gok[0].g!=null?P(s.gok[0].id):null,nGoed=sch?s.gok.filter(r=>r.ok).length:0,wacht=sch?`style="animation-delay:${s.gok.length*.45}s"`:'';
+    e.innerHTML=s.st==='lees'&&s.cur.schat?'<b class="jdruk jblauw">Schatvraag</b><span>Zo meteen typt iedereen een getal op zijn telefoon. Ernaast zitten kost niets.</span>'
+      :s.st==='typ'?'<b class="jdruk nu">Typ!</b><span>Typ je getal op je telefoon en zet het vast</span><span class="jtel"></span>'
+      :sch?`<div class="jantw" ${wacht}><small>Antwoord</small><b class="${s.a.length>38?'lang':''}">${esc(s.a)}</b></div>${top?`<div class="jwin" style="--k:${hex(top.c)};animation-delay:${s.gok.length*.45}s">${band(top)}<span><b>${nGoed?nGoed+' keer '+jPlus(s.dlt):'Niemand goed'}</b>${esc(top.n)} zat het dichtst en kiest</span></div>`:'<div class="jwin geen"><span>Niemand vulde iets in</span></div>'}`
+      :s.st==='lees'?`${lampen('aan')}<span>Knoppen dicht. Druk pas als de lampen uitgaan.</span>`
+      :s.st==='open'?`${lampen()}<b class="jdruk">Druk!</b><span class="jtel"></span>`
+      :s.st==='beurt'||s.st==='solo'?`<div class="jbeurt" style="--k:${hex(p.c)}">${band(p)}<div><b>${esc(p.n)}</b><small>${s.st==='solo'?'speelt alleen, voor '+jGetal(s.cur.v*2):'was de snelste en antwoordt'}</small></div>${s.gaps?.length?`<ul>${s.gaps.map(g=>`<li><b>${esc(naam(g.id))}</b> +${komma(g.d,2)}</li>`).join('')}</ul>`:''}<span class="jtel"></span></div>`
+      :s.st==='om'?`<b class="jdruk om">${s.uitg.length>=s.pl.length?'Iedereen fout':'Tijd!'}</b><span>${s.uitg.length>=s.pl.length?'Niemand krijgt het bedrag':'Niemand drukte op tijd'}</span>`
+      :`<div class="jantw"><small>Antwoord</small><b class="${s.a.length>38?'lang':''}">${esc(s.a)}</b></div>${s.win?`<div class="jwin" style="--k:${hex(P(s.win).c)}">${band(P(s.win))}<b>${jPlus(s.dlt)}</b><span>${esc(naam(s.win))} kiest het volgende vak</span></div>`:'<div class="jwin geen"><span>Niemand krijgt het bedrag</span></div>'}`;
+    if(s.fout&&net.now()-s.fout.t<2500&&!$('.jfout')){const f=document.createElement('div');f.className='jfout';f.innerHTML=`<b>Fout</b><span>${esc(naam(s.fout.id))} ${jPlus(-s.fout.v)}</span>`;$('.jv').append(f);setTimeout(()=>f.remove(),1900)}};
+  const bij=()=>{toren();const actief=s.ph!=='uit';
+    kopS.textContent=s.ph==='uitleg'?'De spelregels':s.ph==='eind'?'Einduitslag':s.ph.startsWith('slot')?'De slotvraag':s.ph==='test'||s.ph==='testuit'?'Wie mag beginnen?':s.titel||'';
+    st.classList.toggle('zonder',['uitleg','test','testuit','eind'].includes(s.ph));
+    $$('[data-r]').forEach(e=>{const id=e.dataset.r,sm=e.querySelector('small');
+      if(s.ph==='test'){const vs=s.vs.includes(id),ja=s.in.includes(id);e.className=vs?'mis':ja?'ja':'';sm.textContent=vs?'valse start':ja?'gedrukt':''}
+      else{const ja=s.in.includes(id);if(ja&&!e.classList.contains('ja'))JSnd.tik();e.className=ja?'ja':'';sm.textContent=ja?(s.ph==='slotcat'?'inzet staat':'antwoord binnen'):(s.ph==='slotcat'?'denkt na':'typt')}});
+    if(s.ph==='bord'){const e=$('.jwie');if(e)e.innerHTML=`<b style="color:${hex(P(s.kz).c)}">${esc(naam(s.kz))}</b> kiest een vak`}
+    if(s.ph==='vraag')status();if(s.ph==='slotuit')kaart();
+    /* geluid bij wat er net veranderde */
+    const sig=[s.ph,s.st,s.wie,s.gedrukt,s.i,s.r?.ok,!!s.a].join('|');if(sig!==stand){const was=stand.split('|');stand=sig;
+      if(s.ph==='vraag'){if(s.gedrukt&&was[3]!=='true')JSnd.druk();if(s.st==='antw'&&was[1]!=='antw'){if(s.gok){const g=s.gok.some(r=>r.ok);setTimeout(()=>(g?JSnd.goed:JSnd.om)(),Math.max(0,s.tr-net.now()))}else(s.win?JSnd.goed:JSnd.om)()}if(s.st==='typ'&&was[1]!=='typ')JSnd.open();if(s.st==='om'&&was[1]!=='om')JSnd.om();if(s.fout&&netGespeeld!==s.fout.t&&net.now()-s.fout.t<2500){netGespeeld=s.fout.t;JSnd.fout()}}
+      if(s.ph==='slotuit'&&s.r&&s.r.ok!=null&&was[5]!==String(s.r.ok))(s.r.ok?JSnd.goed:JSnd.fout)();if(s.ph==='slotuit'&&s.a&&was[6]!=='true')JSnd.slot()}};
+  const teken=()=>{const sc=s.ph+':'+(s.cur?jKey(s.cur.x,s.cur.y):'');st.hidden=s.ph==='uit';if(s.ph==='uit'){scene='';jm.innerHTML='';return}
+    if(sc!==scene){scene=sc;lampN=-1;tel=-1;jm.innerHTML=(V[s.ph]||(()=>''))();
+      if(s.ph==='dub')JSnd.dubbel();else if(s.ph==='vraag'&&!(o&&o.ph==='dub'))JSnd.vak();else if(s.ph==='eind')setTimeout(()=>Snd.fan(),s.lijst.length*700);else if(s.ph==='slotcat')JSnd.slot()}
+    bij()};
+  const lus=()=>{if(stop)return;requestAnimationFrame(lus);if(!s||s.ph==='uit')return;const n=net.now();
+    /* scores lopen op of af in plaats van te verspringen */
+    const houd=s.ph==='vraag'&&s.st==='antw'&&s.gok&&n<s.tr;
+    for(const p of s.pl){if(houd&&toon[p.id]!=null)continue;const doel=s.sc?.[p.id]||0,e=jt.querySelector(`[data-p="${p.id}"] span`);if(!e)continue;let v=toon[p.id];if(v==null)v=doel;if(v!==doel){const d=doel-v,stap=Math.max(5,Math.ceil(Math.abs(d)/12));v=Math.abs(d)<=stap?doel:v+Math.sign(d)*stap;e.parentNode.classList.toggle('op',d>0);e.parentNode.classList.toggle('neer',d<0);clearTimeout(e._t);e._t=setTimeout(()=>e.parentNode.classList.remove('op','neer'),1400)}
+      if(toon[p.id]!==v||e.textContent===''){toon[p.id]=v;e.textContent=jGetal(v)}}
+    let lamp=null,rest=null,duur=0;
+    if(s.ph==='test'){lamp=n>=s.t0?0:Math.max(0,Math.min(5,Math.floor((n-s.tl)/JT.lamp)+1))}
+    if(s.ph==='vraag'&&s.st==='open'){lamp=n<s.t0?5:0;if(!s.gedrukt){rest=s.tot-n;duur=s.tot-s.t0}}
+    if(s.ph==='vraag'&&(s.st==='beurt'||s.st==='solo')){rest=s.tb-n;duur=s.st==='solo'?JT.solo:JT.beurt}
+    if(s.ph==='slotq'){rest=s.tot-n;duur=JT.slotq}
+    if(s.ph==='vraag'&&s.st==='typ'){rest=s.tot-n;duur=JT.typ}
+    if(lamp!=null&&lamp!==lampN){const l=$$('.jlamp i');l.forEach((e,i)=>e.classList.toggle('aan',i<lamp));if(lamp>0&&lamp>lampN&&s.ph==='test')JSnd.lamp();if(lamp===0&&lampN>0){JSnd.open();$('.jdruk')?.classList.add('nu')}if(lamp===0&&lampN===-1)$('.jdruk')?.classList.add('nu');lampN=lamp}
+    balk.hidden=rest==null||(s.st==='open'&&n<s.t0);if(rest!=null){balk.style.transform=`scaleX(${Math.max(0,Math.min(1,rest/duur))})`;const c=Math.max(0,Math.ceil(rest/1000)),e=$('.jtel');if(e&&c!==tel){e.textContent=n<(s.t0||0)?'':Math.min(c,Math.ceil(duur/1000));if(c<=3&&c>0&&tel>0)JSnd.tel();if(c===0&&tel>0&&s.st!=='open')JSnd.om();tel=c}}};
+  net.on('j/s',v=>{const n=parse(v);if(!n)return;o=s;s=n;teken()});net.on('aan',v=>{aan=v||{}});requestAnimationFrame(lus);
+  return {stop(){stop=true;st.remove()},get s(){return s}}}
+
+/* ---------- telefoon van een speler: eigen laag boven de gewone telefoonpagina ---------- */
+function JeoTelefoon(houder,net,wieFn){
+  const root=document.createElement('div');root.className='tel1 jtel1';root.hidden=true;root.innerHTML='<div class="th"></div><div class="tm"></div><div class="weg" hidden>Verbinding kwijt, even geduld</div>';houder.classList.add('jhoud');houder.append(root);
+  const th=root.querySelector('.th'),tm=root.querySelector('.tm');let s=null,k='',lok={},slot=0,inz=null,wijzig=false,zicht='',getypt='',gok='';
+  const wie=()=>wieFn(),mij=()=>s.pl.find(p=>p.id===wie()),naam=id=>s.pl.find(p=>p.id===id)?.n||'?';
+  const stuur=v=>{lok[s.k]={k:s.k,id:uid(),v};net.set('j/in/'+wie(),JSON.stringify(lok[s.k]));try{navigator.vibrate?.(40)}catch{}};
+  const wacht=(t,sub='',cls='')=>`<div class="mid ${cls}">${band(mij())}<h2>${esc(t)}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div>`;
+  const knop=(t,sub,cls)=>`<button class="jbuz ${cls}" data-buz><b>${t}</b><small>${sub}</small></button>`;
+  const V={
+    uitleg:()=>wacht('Jeopardy','Kijk op de tv voor de spelregels'),
+    test:()=>{const l=lok[s.k]?.v;if(l)return s.vs.includes(wie())||l.vroeg?wacht('Valse start','Je drukte voordat de lampen uit waren','jfoutm'):wacht('Gedrukt','Kijk op de tv wie de snelste was');
+      return `<div class="tl">${'<i></i>'.repeat(5)}</div>`+knop('DRUK','zodra de lampen uitgaan. Te vroeg is een valse start.','open')},
+    testuit:()=>{const r=s.res.find(q=>q.id===wie());return wacht(s.kz===wie()?'Jij kiest het eerste vak':`${naam(s.kz)} kiest het eerste vak`,r?.vs?'Jij had een valse start':r?.d!=null?`Jouw reactietijd: ${komma(r.d,3)} seconden`:'Jij drukte niet')},
+    bord:()=>s.kz!==wie()?wacht(`${naam(s.kz)} kiest een vak`,'Houd je telefoon bij de hand'):`<h2>Jij kiest. Tik op een vak</h2><div class="jmini" style="--n:${s.cats.length}">${s.cats.map(c=>`<span>${esc(c)}</span>`).join('')}${s.vals[0].map((_,y)=>s.cats.map((_,x)=>`<button data-vak="${jKey(x,y)}" ${jKey(x,y) in s.used?'disabled':''}>${s.vals[x][y]}</button>`).join('')).join('')}</div><p>Hardop zeggen mag ook, dan tikt Ivo het aan.</p>`,
+    dub:()=>s.kz===wie()?wacht('Dubbele vraag voor jou',`Alleen jij speelt. Goed is ${jPlus(s.cur.v*2)}, fout is ${jPlus(-s.cur.v*2)}.`,'jij'):wacht('Dubbele vraag',`Alleen ${naam(s.kz)} speelt deze vraag`),
+    vraag:()=>{const ik=wie(),n=net.now();
+      if(s.st==='antw'&&s.gok){const r=s.gok.find(q=>q.id===ik);return r.ok?wacht(`Goed! ${jPlus(s.dlt)}`,r.d===0?'Precies goed':'Je zat er '+jNaast(r.d).replace(' ernaast','')+' naast, binnen de marge','jij'):wacht(r.g==null?'Niets ingevuld':'Net niet',r.g==null?'':'Je zat er '+jNaast(r.d).replace(' ernaast','')+' naast. Dat kost niets.')}
+      if(s.cur.schat&&s.st==='lees')return wacht('Schatvraag','Zo meteen typ je een getal. Ernaast zitten kost niets.');
+      if(s.st==='typ'){if(s.in.includes(ik)&&!wijzig)return `<div class="mid">${band(mij())}<h2>Je gok staat vast: ${esc(lok[s.k]?.v.gok??gok)}</h2><p>Kijk op de tv voor de onthulling.</p><button class="kn" data-a="wijzig">Toch wijzigen</button></div>`;
+        return `<div class="tijd"><i></i></div><div class="jgetal">${esc(gok)||'<small>typ een getal</small>'}</div><div class="jtoets">${[1,2,3,4,5,6,7,8,9,',',0,'⌫'].map(t=>`<button data-t="${t}">${t}</button>`).join('')}</div><button class="hfd" data-a="gok" ${gok?'':'disabled'}>Vastzetten</button>`}
+      if(s.st==='antw')return s.win===ik?wacht(`Goed! ${jPlus(s.dlt)}`,'Jij kiest het volgende vak','jij'):wacht('Kijk op de tv',s.win?`${naam(s.win)} had het goed`:'Niemand had het goed');
+      if(s.st==='beurt'||s.st==='solo')return s.wie===ik?wacht('Jij bent!','Zeg je antwoord hardop','jij'):wacht(`${naam(s.wie)} antwoordt`,s.st==='solo'?'Dubbele vraag, jij speelt niet mee':'Fout? Dan mag je opnieuw drukken');
+      if(s.uitg.includes(ik))return wacht('Fout','Deze vraag doe je niet meer mee','jfoutm');
+      if(s.st==='om')return wacht('Tijd is om','Kijk op de tv');
+      if(s.st==='open'&&lok[s.k])return wacht('Gedrukt!','Even kijken wie de snelste was');
+      if(n<slot)return knop('TE VROEG','Je knop is heel even geblokkeerd','straf');
+      if(s.st==='open'&&n>=s.t0)return knop('DRUK','Weet je het? Druk!','open');
+      return knop('WACHT','De knop gaat open als de lampen op tv uitgaan','dicht')},
+    slotcat:()=>{const ik=wie(),max=s.max[ik],heb=s.sc[ik];if(inz==null)inz=Math.min(max,Math.max(0,Math.round(Math.max(heb,200)/200)*100));
+      if(s.in.includes(ik)&&!wijzig)return `<div class="mid">${band(mij())}<h2>Je inzet staat vast: ${jGetal(lok[s.k]?.v.inzet??inz)}</h2><p>Niemand ziet hem tot de onthulling.</p><button class="kn" data-a="wijzig">Toch wijzigen</button></div>`;
+      return `<h2>Slotvraag: ${esc(s.cat)}</h2><p>Je hebt ${jGetal(heb)}. Je mag hooguit ${jGetal(max)} inzetten. Goed is erbij, fout is eraf.</p><div class="jinz"><button data-d="-100" aria-label="100 minder">−</button><b>${jGetal(inz)}</b><button data-d="100" aria-label="100 meer">+</button></div><div class="chips"><button data-z="0">Niets</button><button data-z="${Math.round(max/200)*100}">De helft</button><button data-z="${max}">Alles</button></div><button class="hfd" data-a="inzet">Inzet vastzetten</button>`},
+    slotq:()=>{const ik=wie();if(s.in.includes(ik)&&!wijzig)return `<div class="mid">${band(mij())}<h2>Antwoord verstuurd</h2><p>${esc(lok[s.k]?.v.txt||getypt)}</p><button class="kn" data-a="wijzig">Toch wijzigen</button></div>`;
+      return `<div class="tijd"><i></i></div><h2>${esc(s.q)}</h2><textarea maxlength="60" placeholder="Jouw antwoord" autocapitalize="sentences" autocomplete="off" enterkeyhint="send"></textarea><button class="hfd" data-a="typ">Versturen</button>`},
+    slotuit:()=>wacht('Kijk op de tv','De antwoorden en inzetten worden onthuld'),
+    eind:()=>{const r=s.lijst.find(q=>q.id===wie());return wacht(`Je bent ${r.pl}e in Jeopardy`,'De stand zie je straks in de race op tv')}};
+  const teken=()=>{const p=s&&wie()&&mij();root.hidden=!p||s.ph==='uit';if(root.hidden)return;
+    root.style.setProperty('--k',hex(p.c));root.style.setProperty('--kt',licht(p.c)?'#111':'#fff');
+    th.innerHTML=`${band(p)}${esc(p.n)}<span>Jeopardy${s.sc?' · '+jGetal(s.sc[p.id]||0):''}</span>`;
+    const ta=tm.querySelector('textarea');if(ta)getypt=ta.value;const actief=document.activeElement===ta;
+    tm.innerHTML=(V[s.ph]||V.uitleg)();const nt=tm.querySelector('textarea');if(nt){nt.value=getypt;if(actief)nt.focus()}
+    const n=net.now();zicht=[s.k,s.st,n<slot,s.t0&&n<s.t0].join()};
+  root.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-buz]');if(!b||!s)return;e.preventDefault();const n=net.now();
+    if(s.ph==='test'){if(!lok[s.k]){stuur(n<s.t0?{vroeg:1}:{buzz:n});teken()}return}
+    if(s.ph!=='vraag')return;
+    if(s.st==='open'&&n>=s.t0&&n>=slot&&!lok[s.k]){stuur({buzz:n});teken();return}
+    if(s.st==='lees'||s.st==='open'){slot=n+JT.vroeg;try{navigator.vibrate?.([30,40,30])}catch{}teken()}});
+  root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!s)return;const d=b.dataset;
+    if(d.vak){const [x,y]=d.vak.split('-').map(Number);stuur({vak:[x,y]});b.classList.add('aan')}
+    else if(d.t){if(d.t==='⌫')gok=gok.slice(0,-1);else if(d.t===','){if(gok&&!gok.includes(',')&&gok.length<5)gok+=','}else if(gok.replace(',','').length<5)gok=gok==='0'?d.t:gok+d.t;teken()}
+    else if(d.a==='gok'){if(gok&&!gok.endsWith(',')){wijzig=false;stuur({gok});teken()}}
+    else if(d.d){inz=Math.max(0,Math.min(s.max[wie()],inz+ +d.d));teken()}else if(d.z){inz=+d.z;teken()}
+    else if(d.a==='inzet'){wijzig=false;stuur({inzet:inz});teken()}else if(d.a==='wijzig'){wijzig=true;teken()}
+    else if(d.a==='typ'){const t=tm.querySelector('textarea').value.trim();if(t){getypt=t;wijzig=false;stuur({txt:t});teken()}}});
+  root.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'&&e.key==='Enter'){e.preventDefault();tm.querySelector('[data-a=typ]')?.click()}});
+  net.on('j/s',v=>{const n=parse(v);if(!n)return;const oud=s;s=n;if(n.k!==k){k=n.k;wijzig=false;gok='';if(n.ph!=='slotcat')inz=null;if(n.ph!=='slotq'||oud?.ph!=='slotq')getypt='';teken()}
+    else if(!(tm.querySelector('textarea')||s.ph==='slotcat'&&!s.in.includes(wie())||s.st==='typ'&&(wijzig||!s.in.includes(wie()))))teken()});
+  net.on('s',()=>s&&teken());net.status(v=>{root.querySelector('.weg').hidden=v!=='weg'});
+  /* wat nog niet is aangekomen, blijft de telefoon opnieuw sturen */
+  setInterval(()=>{if(s&&wie()&&lok[s.k]&&!s.in.includes(wie())&&s.ph!=='bord')net.set('j/in/'+wie(),JSON.stringify(lok[s.k]))},1200);
+  setInterval(()=>{if(!s||root.hidden)return;const n=net.now();
+    if(s.ph==='test'){const l=n>=s.t0?0:Math.max(0,Math.min(5,Math.floor((n-s.tl)/JT.lamp)+1));root.querySelectorAll('.tl i').forEach((e,i)=>e.classList.toggle('aan',i<l))}
+    if([s.k,s.st,n<slot,s.t0&&n<s.t0].join()!==zicht&&s.ph==='vraag')teken();
+    const b=root.querySelector('.tijd i');if(b&&s.tot)b.style.transform=`scaleX(${Math.max(0,Math.min(1,(s.tot-n)/(s.st==='typ'?JT.typ:JT.slotq)))})`},60);
+  return {teken:()=>s&&teken()}}
+
+/* ---------- bediening van Ivo: eigen laag boven de gewone bediening ---------- */
+function JeoBaas(houder,net,{vast=true}={}){
+  const root=document.createElement('div');root.className='jbaas'+(vast?' vast':'');houder.append(root);
+  let s=null,x=null,basis=null,aan={},meer=false,zeker='',tw=0,schat=true;
+  const cmd=(a,o={},metK=true)=>net.push('j/cmd',JSON.stringify({a,t:net.now(),k:metK&&s?s.k:undefined,o}));
+  const naam=id=>s.pl.find(p=>p.id===id)?.n||'?',kn=(a,t,cls='',extra='')=>`<button class="${cls}" data-a="${a}" ${extra}>${t}</button>`;
+  const qa=()=>x?.h?`<div class="jqa"><p>${esc(x.h.q)}</p><b>${esc(x.h.a)}</b></div>`:'';
+  const spelers=(a,tekst,uit=[],gekozen='')=>`<p class="jkl">${tekst}</p><div class="jsp">${s.pl.map(p=>`<button data-a="${a}" data-p="${p.id}" class="${gekozen===p.id?'aan':''}" style="--k:${hex(p.c)}" ${uit.includes(p.id)?'disabled':''}>${esc(p.n)}</button>`).join('')}</div>`;
+  const oordeel=()=>`<div class="jgf">${kn('fout','Fout','jfoutk')}${kn('goed','Goed','jgoedk')}</div>`;
+  const hoofd=()=>{const over=jOver(s),min=Math.floor((net.now()-s.begin)/60000);switch(s.ph){
+    case 'uitleg':return `<p>Lees de regels voor. Daarna test iedereen zijn knop in de startprocedure.</p>${spelers('kiezer','Wie staat laatste in het klassement? Die kiest het eerste vak. Tik je niemand aan, dan kiest de snelste van de startprocedure.',[],s.kzv?s.kz:'')}${kn('test','Start de startprocedure','hfd')}${kn('bord','Sla over, ga naar het bord','kn')}`;
+    case 'test':return '<p>De lampen lopen op tv. Je hoeft niets te doen.</p>';
+    case 'testuit':return `<h3>${esc(naam(s.kz))} kiest het eerste vak</h3>${kn('bord','Toon het bord','hfd')}${kn('test','Doe de test opnieuw','kn')}`;
+    case 'bord':return `${min>=20?'<p class="jlive jlaat">De 20 minuten zijn voorbij. Tijd voor de slotvraag.</p>'+kn('slot','Naar de slotvraag','hfd'):''}<h3>${esc(naam(s.kz))} kiest</h3><p>De kiezer tikt zelf op zijn telefoon, of jij tikt het vak hier aan.</p><div class="jmini" style="--n:${s.cats.length}">${s.cats.map(c=>`<span>${esc(c)}</span>`).join('')}${s.vals[0].map((_,y)=>s.cats.map((_,x)=>`<button data-a="vak" data-x="${x}" data-y="${y}" ${jKey(x,y) in s.used?'disabled':''}>${s.vals[x][y]}</button>`).join('')).join('')}</div>`;
+    case 'dub':return `<h3>Dubbele vraag voor ${esc(naam(s.kz))}</h3><p>Alleen ${esc(naam(s.kz))} mag antwoorden, voor ${jGetal(s.cur.v*2)}. Niemand drukt.</p>${qa()}${kn('toon','Toon de vraag','hfd')}`;
+    case 'vraag':{const kop=`<h3>${esc(s.cur.cat)} voor ${s.cur.dub?jGetal(s.cur.v*2)+' (dubbel)':s.cur.v}</h3>${qa()}`;
+      if(s.st==='lees'&&s.cur.schat)return kop+'<p>Schatvraag: iedereen typt een getal. Binnen de marge is het bedrag erbij, ernaast kost niets. Jij hoeft niets te beoordelen.</p>'+kn('typ','Start het typen','hfd')+kn('open','Toch met de drukknop spelen','kn');
+      if(s.st==='typ')return kop+`<p class="jlive">Binnen: ${s.in.length?esc(en(s.in.map(naam))):'nog niemand'}</p>`+kn('antw','Niet langer wachten, onthul','hfd');
+      if(s.st==='antw'&&s.gok)return kop+`<p class="jlive">${s.gok.some(r=>r.ok)?'Goed: '+esc(en(s.gok.filter(r=>r.ok).map(r=>naam(r.id))))+'.':'Niemand zat binnen de marge.'} ${esc(naam(s.kz))} kiest het volgende vak.</p>`+kn('bord',over?'Terug naar het bord':'Naar de slotvraag','hfd');
+      if(s.st==='lees')return kop+kn('open','Knoppen open','hfd')+spelers('geef','Of wijs zelf iemand aan:',s.uitg)+kn('antw','Niemand weet het, toon het antwoord','kn');
+      if(s.st==='open')return kop+`<p class="jlive">De knoppen zijn open${s.uitg.length?'. Al fout: '+esc(en(s.uitg.map(naam))):''}</p>`+spelers('geef','Of wijs zelf iemand aan:',s.uitg)+kn('antw','Niemand weet het, toon het antwoord','kn');
+      if(s.st==='beurt'||s.st==='solo')return kop+`<p class="jwie2" style="--k:${hex(s.pl.find(p=>p.id===s.wie).c)}">${esc(naam(s.wie))} antwoordt</p>`+oordeel();
+      if(s.st==='om')return kop+`<p class="jlive">${s.uitg.length>=s.pl.length?'Iedereen had het fout.':'Niemand drukte op tijd.'}</p>`+kn('antw','Toon het antwoord','hfd')+(s.uitg.length>=s.pl.length?'':kn('open','Knoppen nog een keer open','kn')+spelers('geef','Of wijs zelf iemand aan:',s.uitg));
+      return kop+`<p class="jlive">${s.win?esc(naam(s.win))+' kreeg '+jGetal(s.dlt)+' en kiest het volgende vak.':'Niemand kreeg het bedrag.'}</p>`+kn('bord',over?'Terug naar het bord':'Naar de slotvraag','hfd')}
+    case 'slotcat':return `<h3>Slotvraag: ${esc(s.cat)}</h3><p>Iedereen zet in op zijn telefoon. Binnen: ${s.in.length?esc(en(s.in.map(naam))):'nog niemand'}.</p>${kn('slotq',s.in.length<s.pl.length?'Niet langer wachten, toon de vraag':'Toon de slotvraag','hfd')}<p>Wie niets heeft ingezet, speelt voor 0.</p>`;
+    case 'slotq':return `<h3>Slotvraag: ${esc(s.cat)}</h3>${qa()}<p>Antwoord binnen: ${s.in.length?esc(en(s.in.map(naam))):'nog niemand'}. De tijd loopt op tv.</p>${kn('slotdicht','Sluit de antwoorden','hfd')}`;
+    case 'slotuit':{if(s.a)return `<h3>Het antwoord staat op tv</h3>${kn('verder','Toon de einduitslag','hfd')}`;if(!s.r)return `${qa()}<p>We onthullen van laatste naar eerste.</p>${kn('verder','Onthul het eerste antwoord','hfd')}`;
+      const lijkt=x?.h&&s.r.txt&&norm(x.h.a.split('(')[0]).includes(norm(s.r.txt))&&norm(s.r.txt).length>3;
+      return `${qa()}<p class="jwie2" style="--k:${hex(s.pl.find(p=>p.id===s.r.id).c)}">${esc(naam(s.r.id))} typte: ${s.r.txt?'“'+esc(s.r.txt)+'”':'niets'}</p>${s.r.ok==null?(lijkt?'<p>Dat lijkt goed.</p>':'')+oordeel():`<p class="jlive">${s.r.ok?'Goed':'Fout'}, inzet ${jGetal(s.r.inz)}.</p>`+kn('verder',s.i+1<s.vol.length?'Volgende antwoord':'Toon het goede antwoord','hfd')}`}
+    case 'eind':return `<h3>Vul deze uitslag in bij je scorebord</h3><ol>${s.lijst.map(r=>`<li><b>${r.pl}. ${esc(naam(r.id))}</b> <small>${jGetal(r.p)}</small></li>`).join('')}</ol><p>${esc(s.shots||JSHOTS)}</p>${kn('uit','Jeopardy afsluiten','hfd')}`}return ''};
+  const teken=()=>{clearTimeout(tw);if(!s||s.ph==='uit'){root.className='jbaas'+(vast?' vast':'')+' rust';root.innerHTML=!s||(basis&&basis.g!=='lobby')?'':`<button class="hfd" data-a="start">Start Jeopardy</button><div class="chips"><button data-a="schat" data-v="1" class="${schat?'aan':''}">Schatvragen: iedereen typt</button><button data-a="schat" data-v="" class="${schat?'':'aan'}">Alles met de drukknop</button></div>`;return}
+    root.className='jbaas'+(vast?' vast':'')+' actief';const min=Math.floor((net.now()-s.begin)/60000),over=jOver(s);
+    root.innerHTML=`<section><h2>Jeopardy<small class="${min>=18?'laat':''}">${min} min bezig${s.ph.startsWith('slot')||s.ph==='eind'?'':', nog '+over+(over===1?' vak':' vakken')}</small></h2>
+      <div class="jstand">${jPlek(s.sc,s.pl.map(p=>p.id)).map(r=>{const p=s.pl.find(q=>q.id===r.id);return `<span class="${aan[p.id]?'aan':''}" style="--k:${hex(p.c)}"><i></i>${esc(p.n)} <b>${jGetal(r.p)}</b></span>`}).join('')}</div>${hoofd()}</section>
+      <section class="jmeer">${meer?`${kn('meer','Sluit','kn')}
+        ${x?.vorige?kn('undo','Laatste goed of fout terugdraaien','kn'):''}
+        <p class="jkl">Bedrag bijstellen</p>${s.pl.map(p=>`<div class="jcorr"><b>${esc(p.n)}</b><span>${jGetal(s.sc[p.id])}</span><button data-a="corr" data-p="${p.id}" data-d="-100">−100</button><button data-a="corr" data-p="${p.id}" data-d="100">+100</button></div>`).join('')}
+        ${s.ph==='bord'?spelers('kiezer','Iemand anders laten kiezen:'):''}
+        ${['slotcat','slotq','slotuit','eind'].includes(s.ph)?'':kn('slot','Nu naar de slotvraag','kn')}${s.ph==='eind'?'':kn('eind','Nu de einduitslag','kn')}
+        ${zeker?`<div class="jgf">${kn('nee','Nee','kn')}${kn('uit','Ja, stop Jeopardy','kn rust')}</div>`:kn('zeker','Jeopardy stoppen','kn rust')}`:kn('meer','Herstellen en meer','kn')}</section>`;
+    tw=setTimeout(teken,20000)};
+  root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+    if(d.a==='meer'){meer=!meer;zeker='';teken()}else if(d.a==='schat'){schat=!!d.v;teken()}else if(d.a==='start'){meer=false;zeker='';cmd('start',{schat},false)}else if(d.a==='zeker'){zeker='uit';teken()}else if(d.a==='nee'){zeker='';teken()}
+    else if(d.a==='corr')cmd('corr',{p:d.p,d:+d.d},false);else if(d.a==='kiezer')cmd('kiezer',{p:d.p},false);
+    else if(d.a==='vak')cmd('vak',{x:+d.x,y:+d.y});else if(d.a==='geef')cmd('geef',{p:d.p});
+    else if(d.a==='uit'||d.a==='undo'||d.a==='slot'||d.a==='eind'){meer=false;zeker='';cmd(d.a,{},false)}
+    else{b.disabled=true;cmd(d.a)}});
+  net.on('j/s',v=>{s=parse(v);teken()});net.on('j/x',v=>{x=parse(v);teken()});net.on('s',v=>{basis=parse(v);if(!s||s.ph==='uit')teken()});net.on('aan',v=>{aan=v||{};teken()});teken();
+  return {get s(){return s}}}
+
+/* ---------- nagebootste spelers, alleen voor de proefversie en de tests ---------- */
+function JeoBots(net,wieNiet,{kans=.6}={}){
+  let s=null,x=null,k='';const r=(a,b)=>a+Math.random()*(b-a),fout=['België','Duitsland','Suriname','Spanje'];
+  const zend=(p,v,ms)=>{const kk=s.k;setTimeout(()=>{if(s.k===kk&&wieNiet()!==p)net.set('j/in/'+p,JSON.stringify({k:kk,id:uid(),v:typeof v==='function'?v():v}))},ms)};
+  net.on('j/x',v=>{x=parse(v)});
+  net.on('j/s',v=>{const n=parse(v);if(!n)return;const nk=n.k!==k;s=n;if(!nk)return;k=n.k;const w=net.now();
+    if(s.ph==='vraag'&&(s.st==='beurt'||s.st==='solo')&&wieNiet()!==s.wie){const weet=Math.random()<kans,kk=s.k;setTimeout(()=>{if(s.k!==kk||!x?.h)return;const a=x.h.a.split(' (')[0],g=parseFloat(a.replace(',','.'));
+      net.set('j/zeg',JSON.stringify({k:kk,p:s.wie,ok:weet,t:weet?a:Number.isFinite(g)?String(g>1000?Math.round(g+(Math.random()<.5?-1:1)*r(20,90)):Math.round(g+(Math.random()<.5?-1:1)*r(4,9))).replace('.',','):'Eh, geen idee'}))},1300)}
+    s.pl.forEach(p=>{const me=p.id;
+      if(s.ph==='test'){const t=Math.random()<.12?-r(100,600):r(190,480);zend(me,()=>({buzz:s.t0+t}),s.t0-w+t)}
+      else if(s.ph==='bord'&&s.kz===me){const l=[];s.vals.forEach((c,xi)=>c.forEach((_,yi)=>{if(!(jKey(xi,yi) in s.used))l.push([xi,yi])}));if(l.length)zend(me,{vak:l[Math.floor(Math.random()*l.length)]},r(2500,4500))}
+      else if(s.ph==='vraag'&&s.st==='open'&&!s.uitg.includes(me)&&Math.random()<.55){const t=r(350,3500);zend(me,()=>({buzz:s.t0+t}),s.t0-w+t)}
+      else if(s.ph==='vraag'&&s.st==='typ'){zend(me,()=>{const c=x?.sch;if(!c)return {gok:'1'};const dec=String(c.doel).includes('.'),br=Math.max(1,c.max-c.min),g=Math.random()<.45?c.min+Math.random()*(c.max-c.min):c.doel+(Math.random()<.5?-1:1)*r(br*.6,br*3+ (dec?.6:2));return {gok:(dec?Math.max(0,g).toFixed(1):String(Math.max(0,Math.round(g)))).replace('.',',')}},r(3000,11000))}
+      else if(s.ph==='slotcat')zend(me,{inzet:Math.round(r(0,s.max[me])/100)*100},r(2500,7000))
+      else if(s.ph==='slotq')zend(me,()=>({txt:Math.random()<.5&&x?.h?x.h.a.split(' (')[0]:fout[Math.floor(Math.random()*fout.length)]}),r(5000,14000))})})}
+
+var JEO_AAN=false;

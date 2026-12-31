@@ -464,6 +464,8 @@ const KB={
   RACES:3,KLOKUIT:10000,ONTHUL:9800,
   SHOT:{licht:['lichte shot','lichte shots'],middel:['middel shot','middel shots'],zwaar:['zware shot','zware shots']},
   shot:(g,n=g.n)=>n+' '+KB.SHOT[g.s][n>1?1:0],
+  /* wie drinkt er zelf: iedereen die te laat was, en anders de laatste van de race. Nooit dubbel. */
+  drinkt:s=>{const l=s.res.filter(r=>!r.ok);if(l.length)return{ids:l.map(r=>r.id),laat:true};const m=Math.max(...s.res.map(r=>r.pl));return{ids:m>1?s.res.filter(r=>r.pl===m).map(r=>r.id):[],laat:false}},
   tod:n=>['overdag','in de avondzon','in het donker'][(n-1)%3],
   std:{lamp:()=>Snd.t(392,.25),start:()=>Snd.t(784,.8),box:()=>{Snd.t(1250,.1,'square',.12);Snd.t(1250,.1,'square',.12,.14)},klap:()=>Snd.klap(),motor:d=>Snd.motor(d.aan,d.p),winnaar:()=>Snd.fan(),
     onthul_tik:d=>Snd.t(440+d.i*90,.16,'triangle',.2),onthul_klap:()=>Snd.t(110,.5,'sawtooth',.25,0,40),klaar:()=>Snd.t(900,.07,'triangle',.12),shot:()=>Snd.t(1500,.12,'triangle',.15),radio:()=>Snd.t(1800,.04,'square',.04),klokuit:()=>Snd.t(300,.2,'triangle',.12,0,160),allenbinnen:()=>Snd.goed(),strafshot:()=>Snd.t(300,.5,'triangle',.2,0,150)},
@@ -491,7 +493,7 @@ function KlapTV(st,{net,M,q=1}){
       <ol>${[[KB.meter('#e10600'),'De banden slijten','Je ziet ze dunner worden, tot er ineens een klapt.'],['<div class="tfi"><u>BOX<br>BOX</u></div>','Druk één keer op BOX BOX','Dan rijd je de pits in. Terugkomen kan niet.'],['<div class="vl"></div>','Dichtst voor de klap wint','Te laat? Dan heb je de race verloren en neem je een lichte shot.']].map((x,i)=>`<li style="animation-delay:${.25+i*.3}s"><div class="ic">${x[0]}</div><div><b>${x[1]}</b><span>${x[2]}</span></div></li>`).join('')}</ol>
       <p class="let">De klok op tv gaat na 10 seconden uit. Daarna voel je het zelf.</p></div>
       <aside class="kbz"><h3>Per race</h3><div class="pt">${[5,4,3,2,1].map((p,i)=>`<div><small>P${i+1}</small><b>${p}</b></div>`).join('')}<div class="x"><small>te laat</small><b>0</b></div></div>
-      <h3>Shots uitdelen</h3><ul><li>${KB.glas('middel')}<span><b>P1</b> deelt 1 middel uit, in race 3 een zware</span></li><li>${KB.glas('licht',2)}<span><b>P2</b> deelt 2 lichte uit</span></li><li>${KB.glas('licht')}<span><b>P3</b> deelt 1 lichte uit</span></li><li class="r">${KB.glas('licht')}<span><b>Te laat</b> neemt zelf 1 lichte</span></li></ul>
+      <h3>Shots uitdelen</h3><ul><li>${KB.glas('middel')}<span><b>P1</b> deelt 1 middel uit, in race 3 een zware</span></li><li>${KB.glas('licht',2)}<span><b>P2</b> deelt 2 lichte uit</span></li><li>${KB.glas('licht')}<span><b>P3</b> deelt 1 lichte uit</span></li><li class="r">${KB.glas('licht')}<span><b>Te laat</b> neemt 1 lichte. Niemand te laat? Dan de laatste</span></li></ul>
       <p>We rijden ${KB.RACES} races. Je eindplaats levert 5, 4, 3, 2 of 1 WK-punt op.</p></aside>
       <div class="kbc"><b>Test je knop op je telefoon</b><div>${s.pl.map(p=>`<div class="c" data-c="${p.id}" style="--k:${kl(p)}">${band(p)}<span>${esc(p.n)}</span><i></i></div>`).join('')}</div></div>`,
     rij:()=>`${kop(`RACE <i>${s.n}</i>/${KB.RACES}`)}${live()}
@@ -517,10 +519,10 @@ function KlapTV(st,{net,M,q=1}){
       ${s.lijst.map((r,i)=>{const p=P(s,r.id);return `<div class="rw" style="--k:${kl(p)};animation-delay:${(s.lijst.length-i)*.6}s"><i>${r.pl}</i>${band(p)}<b>${esc(p.n)}${r.b?`<small>${esc(r.b)}</small>`:''}</b>${(s.races||[]).map(x=>{const q=x[r.id];return `<span class="${q?.pl?'p'+q.pl:'x'}">${q?.pl?'P'+q.pl:'✕'}</span>`}).join('')}<u>${r.p}</u></div>`}).join('')}
       <p>Bij gelijke racepunten telt eerst wie de meeste races won, daarna wie over alle races samen het dichtst voor de klap zat.</p><p class="wk">Ivo voert deze uitslag in. De WK-stand zie je straks in de race op het scorebord.</p></div>`};
   /* shots: wie geeft wat aan wie */
-  const vullen=()=>{const o=$('.gf');if(!o)return;const mis=s.res.filter(r=>!r.ok).map(r=>r.id);const h=s.res.filter(r=>r.geef).map(r=>{const t=s.geef[r.id],p=P(s,r.id);let wie='<span class="w8">kiest op de telefoon</span>';
+  const vullen=()=>{const o=$('.gf');if(!o)return;const dr=KB.drinkt(s),mis=dr.ids;const h=s.res.filter(r=>r.geef).map(r=>{const t=s.geef[r.id],p=P(s,r.id);let wie='<span class="w8">kiest op de telefoon</span>';
       if(t?.length){const tel={};t.forEach(i=>tel[i]=(tel[i]||0)+1);wie='<span class="pijl">aan</span>'+Object.keys(tel).map(i=>`<span class="nm" style="--k:${kl(P(s,i))}">${band(P(s,i))}${esc(naam(s,i))}${tel[i]>1?' <b>×'+tel[i]+'</b>':''}</span>`).join('')}
       return `<div class="g ${t?.length?'ok':''}" style="--k:${kl(p)}"><div class="v">${band(p)}<b>P${r.pl} ${esc(p.n)}</b></div>${KB.glas(r.geef.s,r.geef.n)}<div class="t">${KB.shot(r.geef)}</div><div class="n">${wie}</div></div>`}).join('')
-      +(mis.length?`<div class="g straf"><div class="v">${mis.map(i=>band(P(s,i))).join('')}<b>${esc(en(mis.map(i=>naam(s,i))))}</b></div>${KB.glas('licht')}<div class="t">te laat: ${mis.length>1?'elk':'zelf'} 1 lichte shot</div></div>`:'')
+      +(mis.length?`<div class="g straf"><div class="v">${mis.map(i=>band(P(s,i))).join('')}<b>${esc(en(mis.map(i=>naam(s,i))))}</b></div>${KB.glas('licht')}<div class="t">${dr.laat?'te laat':'laatste'}: ${mis.length>1?'elk':'zelf'} 1 lichte shot</div></div>`:'')
       +(!s.res.some(r=>r.geef)&&!mis.length?'':'');
     if(h!==gf){const was=gf;gf=h;o.innerHTML=h;if(was){const n=Object.values(s.geef).length;if(n>wn){wn=n;KB.cue('shot',{})}}}};
   const pop=(t,k,ms=2600)=>{const o=$('.kb-pop');if(!o)return;o.innerHTML=t;o.style.setProperty('--k',k||'#19c25a');o.classList.remove('aan');void o.offsetWidth;o.classList.add('aan');clearTimeout(pop.t);pop.t=setTimeout(()=>o.classList.remove('aan'),ms)};
@@ -555,7 +557,7 @@ function KlapTV(st,{net,M,q=1}){
     if(s.ph==='uitslag'){const u=n-s.tu,o=$('.kbl2');if(!o)return;const a=+o.dataset.a,b=+o.dataset.b,f=Math.min(1,Math.max(0,(u-900)/5200)),ft=a+(b-a)*(f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2),c=$('.cur');c.style.left=(ft-a)/(b-a)*100+'%';c.style.opacity=f>=1?0:1;
       let i=0;$$('.mk').forEach(m=>{if(+m.dataset.t<=ft&&u>900){if(!m.classList.contains('aan')){m.classList.add('aan');KB.cue('onthul_tik',{i,id:''})}}i++});
       const kl2=$('.kl');if(ft>=s.T&&u>900&&!kl2.classList.contains('aan')){kl2.classList.add('aan');$('.rood').classList.add('aan');KB.cue('onthul_klap')}
-      const nr=s.res.length,st2=Math.floor((u-6400)/520);if(st2!==stap&&st2>=0){stap=st2;$$('.rs .rw').forEach(r=>{const i=+r.dataset.i;if(nr-1-i<=st2)r.classList.add('aan')});if(st2===nr-1&&s.res[0]?.ok)KB.cue('winnaar',{id:s.res[0].id});if(st2===nr&&s.res.some(r=>!r.ok))KB.cue('strafshot',{ids:s.res.filter(r=>!r.ok).map(r=>r.id)})}
+      const nr=s.res.length,st2=Math.floor((u-6400)/520);if(st2!==stap&&st2>=0){stap=st2;$$('.rs .rw').forEach(r=>{const i=+r.dataset.i;if(nr-1-i<=st2)r.classList.add('aan')});if(st2===nr-1&&s.res[0]?.ok)KB.cue('winnaar',{id:s.res[0].id});if(st2===nr&&KB.drinkt(s).ids.length)KB.cue('strafshot',{ids:KB.drinkt(s).ids})}
       if(u>KB.ONTHUL-600)$('.sh').classList.add('aan')}};
   const api={actief:false,kan:ph=>!!V[ph],teken(n){s=n;api.actief=true;teken()},bij(n){s=n;bij()},lus,weg(){if(!api.actief)return;api.actief=false;laag?.remove();laag=null;cv?.remove();KB.cue('motor',{aan:false});fase('uit')},get d3(){return d3}};return api}
 
@@ -563,13 +565,15 @@ function KlapTV(st,{net,M,q=1}){
 const KlapTel={
   /* geeft de html voor deze fase, of null als de gewone weergave moet blijven */
   html({s,wie,net,lok,gekozen,wacht}){const mij=P(s,wie);
-    if(s.ph==='uitleg'){const j=s.in.includes(wie)||lok[s.k];return `<h2>Klapband</h2><ol class="kbu1"><li>De banden slijten. Kijk op de tv.</li><li>Druk één keer op <b>BOX BOX</b> om de pits in te gaan.</li><li>Wie het dichtst voor de klap binnen is, wint.</li><li>Te laat is verloren, plus een lichte shot.</li></ol>${j?'<div class="kbok"><i>✓</i><b>Je knop werkt</b><span>Wacht op de start</span></div>':'<button class="kbtest" data-a="kbklaar">TEST<br>JE KNOP</button><p style="text-align:center">Druk om te laten zien dat je er klaar voor bent.</p>'}`}
+    if(s.ph==='uitleg'){const j=s.in.includes(wie)||lok[s.k];return `<h2>Klapband</h2><ol class="kbu1"><li>De banden slijten. Kijk op de tv.</li><li>Druk één keer op <b>BOX BOX</b> om de pits in te gaan.</li><li>Wie het dichtst voor de klap binnen is, wint.</li><li>Te laat? Lichte shot. Niemand te laat? Dan drinkt de laatste.</li></ol>${j?'<div class="kbok"><i>✓</i><b>Je knop werkt</b><span>Wacht op de start</span></div>':'<button class="kbtest" data-a="kbklaar">TEST<br>JE KNOP</button><p style="text-align:center">Druk om te laten zien dat je er klaar voor bent.</p>'}`}
     if(s.ph==='rij'){const druk=lok[s.k]?.box,inn=s.in.includes(wie);
       if(s.te)return s.te.includes(wie)&&!inn?`<div class="mid kbkl"><div class="knal">KLAP!</div><h2>Te laat, je band is geklapt</h2><p>Kijk op de tv</p></div>`:wacht('Op tijd binnen','Kijk op de tv hoe dicht je erbij zat');
       if(druk||inn)return `<div class="mid">${band(mij)}<h2>Je staat in de pits</h2><p>Nu maar hopen dat de rest te lang wacht.</p><div class="kbpit"><i></i><i></i><i></i></div></div>`;
       if(net.now()<s.t0)return `<div class="mid"><p>Race ${s.n} van ${KB.RACES}</p><h2>${s.doel?`De band klapt na ${mmss(s.doel)}`:`De band klapt ergens tussen ${mmss(s.sec*.7)} en ${mmss(s.sec*1.3)}`}</h2><div class="tl">${'<i></i>'.repeat(5)}</div><p>De knop verschijnt als de lampen uitgaan.<br>Leg je telefoon nog even neer.</p></div>`;
       return `<div class="kbbx"><p>Kijk naar de tv. Druk vlak voor de klap.</p><button class="boxb kbrond" data-box>BOX<br>BOX</button><p>Je kunt maar één keer drukken.</p></div>`}
     if(s.ph==='uitslag'){const r=s.res.find(q=>q.id===wie);if(net.now()<s.tu+KB.ONTHUL)return wacht('Kijk naar de tv','De uitslag komt eraan');
+      const zelf=r?.ok&&KB.drinkt(s).ids.includes(wie),glas=`<div class="mid kbkl">${KB.glas('licht')}<h2>Je bent laatste. Neem een lichte shot</h2><p>${r?.ok?komma(r.d)+' seconden voor de klap, niemand was te laat.':''}</p></div>`;
+      if(zelf&&(!r.geef||s.geef[wie]))return glas;
       if(!r?.geef)return r?.ok?wacht(`Je bent ${r.pl}e`,`${komma(r.d)} seconden voor de klap`):`<div class="mid kbkl">${KB.glas('licht')}<h2>Te laat. Neem een lichte shot</h2><p>${r?.t==null?'Je hebt niet gedrukt.':komma(-r.d)+' seconden te laat.'}</p></div>`;
       if(s.geef[wie]){const tel={};s.geef[wie].forEach(i=>tel[i]=(tel[i]||0)+1);const l=Object.keys(tel);return wacht('Uitgedeeld',l.length===1&&tel[l[0]]>1?naam(s,l[0])+' krijgt ze allebei':'Aan '+en(l.map(i=>naam(s,i))))}
       const n=r.geef.n,tel={};gekozen.forEach(i=>tel[i]=(tel[i]||0)+1);
@@ -587,8 +591,8 @@ const KlapBaas={
       case 'uitleg':{const mist=s.pl.filter(p=>!s.in.includes(p.id)).map(p=>p.id);return `<p class="${mist.length?'':'kbgr'}">${mist.length?(klaar?`Knop nog niet getest: ${nm(mist)}.`:'Laat iedereen op de testknop drukken.'):'Iedereen is klaar.'}</p>${v('Start race 1')}<p>Hoe lang duurt race 1? Het precieze moment is geheim, ook voor jou.</p>${tijd()}`}
       case 'rij':return s.te?`<h2>${s.te.length?'De band is geklapt':'Iedereen is binnen'}</h2><p>De uitslag komt vanzelf op tv.</p>`:`<h2>Race ${s.n} loopt</h2><p>Je hoeft niets te doen. ${klaar} van ${s.pl.length} in de pits.</p>${klein('kbover',`Race ${s.n} opnieuw starten`)}`;
       case 'uitslag':{const r0=net&&s.tu?s.tu+KB.ONTHUL-net.now():0;if(r0>0){straks?.(r0+60);return `<h2>Uitslag race ${s.n}</h2><p>Kijk mee op de tv. De knoppen komen zo.</p>`}
-        const open=s.res.filter(r=>r.geef&&!s.geef[r.id]).map(r=>r.id),mis=s.res.filter(r=>!r.ok).map(r=>r.id),laatst=s.n>=KB.RACES;
-        return `<p class="${open.length?'kbgeel':'kbgr'}">${open.length?`Moet nog een shot uitdelen: ${nm(open)}.`:s.res.some(r=>r.geef)?'Alle shots zijn uitgedeeld.':'Niemand deelt uit.'}</p>${mis.length?`<p>Te laat, drinkt 1 lichte: ${nm(mis)}.</p>`:''}${laatst?'<button class="hfd" data-a="eind">Toon de einduitslag</button>':v('Start race '+(s.n+1))+`<p>Hoe lang duurt race ${s.n+1}?</p>`+tijd()}${laatst?klein('verder','Nog een extra race'):''}${klein('kbover',`Race ${s.n} telt niet, opnieuw rijden`)}`}}
+        const open=s.res.filter(r=>r.geef&&!s.geef[r.id]).map(r=>r.id),dr=KB.drinkt(s),mis=dr.ids,laatst=s.n>=KB.RACES;
+        return `<p class="${open.length?'kbgeel':'kbgr'}">${open.length?`Moet nog een shot uitdelen: ${nm(open)}.`:s.res.some(r=>r.geef)?'Alle shots zijn uitgedeeld.':'Niemand deelt uit.'}</p>${mis.length?`<p>${dr.laat?'Te laat':'Laatste'}, drinkt 1 lichte: ${nm(mis)}.</p>`:''}${laatst?'<button class="hfd" data-a="eind">Toon de einduitslag</button>':v('Start race '+(s.n+1))+`<p>Hoe lang duurt race ${s.n+1}?</p>`+tijd()}${laatst?klein('verder','Nog een extra race'):''}${klein('kbover',`Race ${s.n} telt niet, opnieuw rijden`)}`}}
     return null}};
 
 /* =====================================================================

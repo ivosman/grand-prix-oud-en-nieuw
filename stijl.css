@@ -60,3 +60,127 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 :focus-visible{outline:3px solid #6cb2ff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 .st .shots{max-width:1500px;margin:26px auto 0;background:#8e1512;padding:20px 30px;font-size:38px;font-weight:700}
+
+/* ===== Imposter in de paddock: tv (alles begint met ip-) ===== */
+.ip{padding:26px 70px 36px;display:flex;flex-direction:column;gap:22px;--ond:#ffd400}
+.ip::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(900px 620px at 88% 104%,#e1060030,transparent 70%),repeating-linear-gradient(115deg,#ffffff05 0 2px,transparent 2px 46px)}
+.ip h1{font-size:96px}.ip-sub{font-size:40px;color:var(--zacht)}
+.ip-top{display:flex;justify-content:space-between;align-items:center;flex:none;height:84px;align-self:stretch}
+.ip-cat{display:flex;align-items:stretch;height:84px}
+.ip-cat small{display:grid;place-items:center;background:#fff;color:#111;font-weight:900;font-size:24px;letter-spacing:.12em;text-transform:uppercase;padding:0 22px}
+.ip-cat b{display:grid;place-items:center;background:#ffffff14;font-weight:900;font-size:50px;padding:0 34px;border-right:10px solid var(--red)}
+.ip-stap{list-style:none;padding:0;display:flex;gap:6px;font-size:25px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.ip-stap li{padding:10px 22px;background:#ffffff0f;color:#8b91a1}.ip-stap .was{color:#d7dae2}.ip-stap .nu{background:#fff;color:#111}
+@keyframes ipin{from{opacity:0;transform:translateY(34px)}}
+@keyframes ipzwaai{0%,100%{rotate:-1.4deg}50%{rotate:1.4deg}}
+@keyframes ipval{from{opacity:0;transform:translateY(-280px) scale(1.5)}}
+@keyframes ippuls{50%{outline-color:#ffd40040;box-shadow:0 0 70px #ffd40055}}
+@keyframes ipflits{from{opacity:.85}to{opacity:0}}
+@keyframes ipknip{50%{opacity:.35}}
+/* uitleg */
+.ip-uitleg{gap:16px}.ip-uitleg h1{font-size:120px}
+.ip-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:12px}
+.ip-3 section{background:#171a22;border-top:10px solid var(--red);padding:22px 26px 24px;display:grid;gap:10px;align-content:start;animation:ipin .5s both}
+.ip-3 section>i{font-style:normal;font-weight:900;font-size:40px;width:64px;height:64px;display:grid;place-items:center;background:var(--red)}
+.ip-3 h2{font-weight:900;font-size:50px}.ip-3 p{font-size:34px;color:#d7dae2;line-height:1.25}
+.ip-mini{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ip-mini span{background:#fff;color:#111;font-weight:900;font-size:28px;padding:6px 14px}.ip-mini .x{background:#ff2a1c;color:#fff}
+.ip-mini.s i{width:54px;height:54px;border-radius:50%;background:#565b69}.ip-mini.s .x{background:#ff2a1c;outline:4px solid var(--ond);outline-offset:3px}
+.ip-pt0{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 18px;background:#ffffff12;padding:20px 28px 22px;margin-top:auto;animation:ipin .5s 1.7s both}
+.ip-pt0>b{grid-column:1/-1;font-weight:900;font-size:38px}.ip-pt0>div{display:grid;gap:2px;border-left:6px solid var(--ond);padding-left:16px;align-content:start}.ip-pt0 span{font-weight:900;font-size:32px;line-height:1.15}.ip-pt0 em{font-style:normal;font-size:30px;color:var(--ond);font-weight:700;line-height:1.2}
+.ip-pt0>small{grid-column:1/-1;font-size:28px;color:var(--zacht);font-weight:600;margin-top:6px}
+/* de passen */
+.ip-kaart{text-align:center;align-items:center}
+.ip-passen{display:flex;gap:30px;margin:auto 0;padding-bottom:6px}
+.ip-pas{width:332px;position:relative;padding-top:58px;animation:ipin .5s both,ipzwaai 3.4s ease-in-out infinite;transform-origin:50% 0}
+.ip-pas::before{content:"";position:absolute;left:50%;top:0;width:16px;height:70px;margin-left:-8px;background:var(--k)}
+.ip-pas .vel{background:linear-gradient(#272b3a,#151820);border-top:16px solid var(--k);padding:20px 18px 24px;display:grid;justify-items:center;gap:8px;box-shadow:0 22px 50px #0009}
+.ip-pas small{font-size:20px;letter-spacing:.2em;text-transform:uppercase;color:#8b91a1;font-weight:700}
+.ip-pas .band{width:214px;height:214px;filter:grayscale(.85) brightness(.5);transition:.4s}
+.ip-pas b{font-weight:900;font-size:54px;line-height:1.1}.ip-pas em{font-style:normal;font-size:27px;font-weight:700;color:#8b91a1;text-transform:uppercase;letter-spacing:.06em}
+.ip-pas.ja{animation:ipin .5s both}.ip-pas.ja .band{filter:none}.ip-pas.ja em{color:#5fe394}.ip-pas.ja .vel{outline:5px solid var(--groen);outline-offset:-5px}
+/* hintbord en schijnwerper */
+.ip-2{display:grid;grid-template-columns:1fr 600px;gap:34px;flex:1;min-height:0}.ip-2.om{grid-template-columns:600px 1fr}
+.ip-bord{display:grid;gap:12px;align-content:center}
+.ip-bk,.ip-rij{display:grid;grid-template-columns:56px 104px 240px 1fr 1fr;gap:18px;align-items:center}
+.ip-bord.hr1 .ip-bk,.ip-bord.hr1 .ip-rij{grid-template-columns:56px 104px 240px 1fr}
+.ip-bk{font-size:24px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8b91a1;text-align:center}.ip-bk span:first-child{grid-column:1/4}
+.ip-rij{height:124px;background:#171a22;border-left:12px solid var(--k);padding-right:18px;transition:.3s}
+.ip-rij i{font-style:normal;font-weight:900;font-size:36px;text-align:center;color:#8b91a1}.ip-rij .band{width:100px;height:100px}
+.ip-rij b{font-weight:900;font-size:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ip-rij .h{height:86px;display:flex;align-items:center;justify-content:center;padding:0 14px;background:#fff;color:#111;font-weight:900;font-size:40px;line-height:1;text-align:center;overflow:hidden;overflow-wrap:anywhere}
+.ip-rij .h.lang{font-size:29px}.ip-bord.hr1 .h.lang{font-size:40px}
+.ip-rij .h.leeg{background:none;outline:3px dashed #ffffff22;outline-offset:-3px}
+.ip-rij .h.stil{background:#ffffff1a;color:#b8bdca;font-size:27px;font-weight:700;font-style:italic}
+.ip-rij .h.nieuw{animation:pof .45s both}
+.ip-rij.nu{background:#262b3a;box-shadow:0 0 0 4px var(--k),0 0 50px color-mix(in srgb,var(--k) 55%,transparent);transform:scale(1.015)}.ip-rij.nu i{color:#fff}
+.ip-spot{position:relative;background:radial-gradient(520px 430px at 50% 36%,color-mix(in srgb,var(--k,#e10600) 40%,transparent),transparent 72%),#12141b;display:grid;justify-items:center;align-content:center;gap:12px;text-align:center;padding:30px 30px 44px;overflow:hidden;border-top:12px solid var(--k,var(--red));transition:background-color .5s}
+.ip-spot small{font-size:26px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#d7dae2}
+.ip-spot .band{width:310px;height:310px;animation:pof .45s both}.ip-spot h1{font-size:104px}.ip-spot p{font-size:38px;color:var(--zacht);text-wrap:balance}
+.ip-klok{position:absolute;left:0;right:0;bottom:0;height:16px;background:#ffffff1a}.ip-klok i{display:block;height:100%;background:var(--k,var(--red));transform-origin:0 0}
+.ip-spot.op p{color:var(--ond);font-weight:900;animation:ipknip .8s steps(2) infinite}
+.ip-spot.vr h1{font-size:84px}.ip-tel{font-weight:900;font-size:190px;line-height:1;min-height:190px}
+.ip-wie5{display:flex;gap:12px}.ip-wie5 div{position:relative}.ip-wie5 .band{width:92px;height:92px;animation:none;filter:grayscale(.9) brightness(.42);transition:.3s}.ip-wie5 .ja .band{filter:none}
+.ip-wie5 .ja::after{content:"";position:absolute;right:-4px;bottom:-4px;width:34px;height:34px;border-radius:50%;background:var(--groen) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/24px no-repeat}
+.ip-n{font-size:30px!important}
+/* onthulling */
+.ip-ont{align-items:center;text-align:center;gap:10px}
+.ip-kr{font-size:104px;min-height:108px;margin-top:8px}.ip-kr.pof{animation:pof .4s both}.ip-ks{font-size:40px;color:var(--zacht);min-height:48px}
+.ip-verd{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;align-self:stretch;margin-top:auto}
+.ip-v{background:#151820;border-bottom:14px solid var(--k);padding:14px 12px 16px;display:grid;justify-items:center;gap:6px;transition:.5s;position:relative}
+.ip-v .stapel{height:172px;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:8px;width:100%}
+.ip-v .mini{width:80px;height:80px;animation:ipval .5s cubic-bezier(.3,1.4,.5,1) both}.ip-v .mini .band{width:80px;height:80px}
+.ip-v .kop2{position:relative}.ip-v .kop2 .band{width:250px;height:250px}
+.ip-v b{font-weight:900;font-size:56px;line-height:1.1}.ip-v u{text-decoration:none;font-weight:900;font-size:70px;line-height:1;color:var(--ond)}
+.ip-v .lint{position:absolute;left:-52px;right:-52px;top:50%;transform:translateY(-50%) rotate(-7deg) scale(0);font-weight:900;font-size:38px;text-transform:uppercase;letter-spacing:.04em;padding:9px 0;background:var(--ond);color:#111;transition:transform .35s cubic-bezier(.3,1.5,.5,1);white-space:nowrap}
+.ip-v.oo .lint,.ip-v.imp .lint,.ip-v.ons .lint{transform:translateY(-50%) rotate(-7deg) scale(1)}
+.ip-v.oo{outline:6px solid var(--ond);animation:ippuls 1s ease-in-out infinite}
+.ip-v.imp{background:#5c0d0a;outline:6px solid #ff3b2f;transform:scale(1.04);z-index:2}.ip-v.imp .lint{background:#ff2a1c;color:#fff}
+.ip-v.ons .lint{background:var(--groen);color:#062b14}.ip-v.dof{opacity:.3;filter:grayscale(.7)}.ip-v.raak{transform:translateY(8px)}
+.ip-flits{position:absolute;inset:0;background:#fff;z-index:8;pointer-events:none;animation:ipflits .7s both}.ip-flits.r{background:#ff2a1c}
+/* laatste gok */
+.ip-opt{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:center}
+.ip-opt div{height:150px;display:grid;place-items:center;text-align:center;background:#20242f;border-left:14px solid #565b69;font-weight:900;font-size:50px;line-height:1.05;padding:0 20px;animation:pof .4s both;transition:.4s}
+.ip-opt .kies{background:#fff;color:#111;border-color:var(--ond);transform:scale(1.04)}.ip-opt .juist{background:#0f8f43;color:#fff;border-color:#5fe394;transform:scale(1.04)}.ip-opt .mis{background:#8e1512;color:#fff;border-color:#ff3b2f}.ip-opt .dof{opacity:.25}
+.ip-spot.gp{border-top-color:#ff2a1c}.ip-spot.gp .band{width:250px;height:250px}.ip-spot.gp small{background:#ff2a1c;color:#fff;padding:4px 18px;font-weight:900}.ip-spot.gp .ip-tel{font-size:130px;min-height:130px}
+.ip-spot.goed{background-color:#0c3a1f}.ip-spot.fout{background-color:#3d0c0a}.ip-spot.goed .ip-gt,.ip-spot.fout .ip-gt{color:#fff;font-weight:900;font-size:46px}
+/* uitslag van de ronde */
+.ip-uit{gap:26px;justify-content:center}
+.ip-u1{display:grid;grid-template-columns:1.15fr 1fr;gap:26px}
+.ip-woord{background:#fff;color:#111;padding:26px 40px;display:grid;gap:4px;align-content:center;animation:pof .45s both}
+.ip-woord small{font-size:26px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#555}.ip-woord b{font-weight:900;font-size:108px;line-height:1;overflow-wrap:anywhere}.ip-woord b.lang{font-size:74px}.ip-woord em{font-style:normal;font-size:30px;font-weight:700;color:#555}
+.ip-dader{display:flex;align-items:center;gap:30px;padding:22px 34px;background:#5c0d0a;border-left:14px solid var(--k);animation:ipin .5s .25s both}
+.ip-dader .band{width:190px;height:190px;flex:none}.ip-dader small{font-size:26px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ffb4ad}.ip-dader b{font-weight:900;font-size:84px;line-height:1;display:block}
+.ip-dader em{font-style:normal;display:inline-block;margin-top:10px;font-weight:900;font-size:32px;padding:6px 18px;background:#ff2a1c;text-transform:uppercase}
+.ip-dader.ont{background:#3a2a05}.ip-dader.ont small{color:#ffe98a}.ip-dader.ont em{background:var(--ond);color:#111}.ip-dader.half{background:#40200a}.ip-dader.half em{background:#ff7a00;color:#111}
+.ip-pt{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.ip-pt>div{background:#171a22;border-top:12px solid var(--k);padding:20px 14px 18px;display:grid;justify-items:center;gap:6px;text-align:center;animation:ipin .5s both}
+.ip-pt .band{width:120px;height:120px}.ip-pt b{font-weight:900;font-size:44px}
+.ip-pt .wr{min-height:92px;display:grid;gap:6px;align-content:center;font-size:26px;font-weight:700;color:#d7dae2}.ip-pt .wr u{text-decoration:none;color:var(--ond);font-weight:900}.ip-pt .wr .nul{color:#8b91a1}
+.ip-pt strong{font-weight:900;font-size:84px;line-height:1;color:var(--ond)}.ip-pt small{font-size:26px;font-weight:700;color:var(--zacht)}.ip-pt .im{background:#2a1214}
+.ip-shot{background:#8e1512;padding:16px 28px;font-size:36px;font-weight:700;text-align:center}.ip-shot b{font-weight:900}
+/* einduitslag */
+.ip-eind{display:grid;grid-template-columns:1.5fr 1fr;gap:20px 40px;align-content:start;padding-top:36px}
+.ip-eind .pod{max-width:none;margin:0}.ip-eind .pod b small{font-size:24px}
+.ip-prijs{display:grid;gap:14px;align-content:start}
+.ip-prijs>div{display:flex;gap:20px;align-items:center;background:#ffffff12;border-left:10px solid var(--k);padding:16px 20px;animation:ipin .5s both}
+.ip-prijs .band{width:104px;height:104px;flex:none}.ip-prijs small{font-size:24px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--ond)}.ip-prijs b{font-weight:900;font-size:44px;line-height:1.1;display:block}.ip-prijs em{font-style:normal;font-size:26px;color:var(--zacht)}
+.ip-eind .shots{grid-column:1/-1;margin:0;max-width:none}
+
+/* ===== Imposter in de paddock: telefoon ===== */
+.ip-pk{flex:1;min-height:220px;border:0;width:100%;position:relative;background:linear-gradient(#2b3041,#171a22);color:#fff;border-top:12px solid var(--k,#565b69);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;padding:0;display:grid}
+.ip-pk>span{grid-area:1/1;display:grid;justify-items:center;align-content:center;gap:10px;padding:16px;text-align:center;pointer-events:none}
+.ip-pk .achter{visibility:hidden}.ip-pk.open .achter{visibility:visible}.ip-pk.open .voor{visibility:hidden}
+.ip-pk .voor i{width:84px;height:84px;border-radius:50%;border:6px solid #fff;opacity:.55;animation:ipknip 1.6s ease-in-out infinite}
+.ip-pk .voor b{font-weight:900;font-size:26px}.ip-pk small{font-size:15px;font-weight:700;color:var(--zacht);letter-spacing:.08em;text-transform:uppercase}
+.ip-pk .achter b{font-weight:900;font-size:44px;line-height:1.05;overflow-wrap:anywhere}.ip-pk .achter em{font-style:normal;font-size:17px;color:var(--zacht);font-weight:700}
+.ip-pk.open{background:#fff;color:#111}.ip-pk.open small,.ip-pk.open em{color:#555}
+.ip-pk.klein{flex:none;min-height:92px;margin-top:auto;border-top-width:6px}.ip-pk.klein>span{gap:2px;padding:8px}.ip-pk.klein .voor i{display:none}.ip-pk.klein .voor b{font-size:17px;font-weight:700;color:var(--zacht)}.ip-pk.klein .achter b{font-size:28px}.ip-pk.klein .achter small{font-size:12px}.ip-pk.klein .achter em{font-size:13px}
+.ip-jij{background:var(--k);color:var(--kt);padding:14px 16px;display:grid}.ip-jij small{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}.ip-jij b{font-weight:900;font-size:28px;line-height:1.1}
+.ip-in{width:100%;background:#fff;color:#111;border:0;border-radius:0;padding:14px;font:900 26px/1.2 "Titillium Web",system-ui,sans-serif;user-select:text;-webkit-user-select:text}
+.ip-stil{justify-content:center;border-left:0;font-size:17px;min-height:52px;color:var(--zacht)}
+.tm .ip-fout{color:#ffd400;font-weight:700}
+.ip-hl{display:grid;gap:8px}.ip-hl>div{display:flex;align-items:center;gap:10px;background:var(--pan);border-left:6px solid var(--k);padding:8px 10px;min-height:54px}.ip-hl .band{width:36px;height:36px;flex:none}
+.ip-hl span{font-weight:900;font-size:19px;width:78px;flex:none;overflow:hidden;text-overflow:ellipsis}.ip-hl em{font-style:normal;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ip-hl em b{background:#fff;color:#111;padding:2px 8px;font-weight:900;font-size:16px}.ip-hl em i{color:#8b91a1;font-size:15px}.ip-hl .nu{outline:2px solid var(--k)}
+.ip-sk span{display:grid}.kn.ip-sk small{margin:0;font-size:15px;color:var(--zacht);font-weight:600}.kn.ip-sk.aan small{color:#444}
+.ip-g8{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}.ip-g8 button{border:0;background:var(--pan);border-left:6px solid #565b69;min-height:62px;font-weight:900;font-size:19px;line-height:1.1;padding:8px;overflow-wrap:anywhere}.ip-g8 .aan{background:#fff;color:#111;border-color:#ffd400}
+.baas h3{font-weight:900;font-size:18px}

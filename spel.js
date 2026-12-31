@@ -1173,6 +1173,7 @@ const JSnd={
   tik(){Snd.t(900,.05,'square',.05)},
   tel(){Snd.t(440,.12,'square',.08)},
   slot(){[262,330,392,523].forEach((f,i)=>Snd.t(f,.5,'triangle',.2,i*.3))}};
+Object.keys(JSnd).forEach(n=>{const f=JSnd[n];JSnd[n]=(...a)=>{const g=window.JeoGeluid;return g&&g[n]?g[n](...a):f(...a)}});
 
 /* ---------- tv-scherm: eigen laag boven het gewone tv-beeld ---------- */
 function JeoTV(el,net,{fotos={}}={}){

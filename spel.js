@@ -1078,13 +1078,13 @@ const JREGELS=s=>[
   s.schat?'Schatvraag (jaartal, procent of aantal): iedereen typt tegelijk een getal. Ernaast zitten kost niets':'Eén vak is de dubbele vraag: alleen de kiezer speelt, voor het dubbele bedrag',
   'Bord leeg of 20 minuten voorbij? Dan volgt de slotvraag met eigen inzet'];
 const JMARGE=s=>['<b>Hoe precies moet het?</b>','Jaartallen: 15 jaar ernaast mag','Sterke drank: 1 of 2 procent ernaast mag','Bier: precies goed',...(s.schat?['<b>Dubbele vraag</b>','Alleen de kiezer speelt, voor het dubbele bedrag']:[]),'<b>Na afloop</b>','Je eindplaats levert '+(s.wk?.length?s.wk.slice(0,-1).join(', ')+' of '+s.wk[s.wk.length-1]:'')+' WK-punten op'];
-/* schatvraag: het veld estimate {answer, margin} uit programma.json, en anders gelezen uit de tekst "1500 (goed van 1485 tot en met 1515)" */
+/* schatvraag: het veld estimate {answer, margin} uit programma.json, en anders gelezen uit de tekst "getal (goed van laag tot en met hoog)" */
 const jNum=t=>parseFloat(String(t).replace(',','.'));
 const jSchat=q=>{if(q.double)return null;const e=q.estimate;if(e&&Number.isFinite(+e.answer)){const m=+e.margin||0,r=v=>Math.round(v*1000)/1000;return {doel:+e.answer,min:r(+e.answer-m),max:r(+e.answer+m)}}
   const m=/^\s*(\d+(?:[.,]\d+)?)\s*(?:\(|$)/.exec(q.a);if(!m)return null;const r=/goed van (\d+(?:[.,]\d+)?) tot en met (\d+(?:[.,]\d+)?)/.exec(q.a),d=jNum(m[1]);return r?{doel:d,min:jNum(r[1]),max:jNum(r[2])}:{doel:d,min:d,max:d}};
 const jKomma=g=>String(g).replace('.',',');
 const jNaast=d=>d===0?'precies goed':jKomma(Math.round(d*10)/10)+' ernaast';
-const JSHOTS='De winnaar geeft 2 middelzware shots, de nummer 2 geeft 1 lichte. De laatste kiest: 1 middelzware shot of 1 strafpunt.';
+const JSHOTS='De winnaar geeft 2 middel shots, de nummer 2 geeft 1 lichte. De laatste kiest: 1 middel shot of 1 strafpunt.';
 
 /* ---------- spelleider: draait op het tv-scherm ---------- */
 function JeoMotor(net,bord){
@@ -1385,4 +1385,4 @@ function JeoBots(net,wieNiet,{kans=.6}={}){
       else if(s.ph==='slotcat')zend(me,{inzet:Math.round(r(0,s.max[me])/100)*100},r(2500,7000))
       else if(s.ph==='slotq')zend(me,()=>({txt:Math.random()<.5&&x?.h?x.h.a.split(' (')[0]:fout[Math.floor(Math.random()*fout.length)]}),r(5000,14000))})})}
 
-var JEO_AAN=false;
+var JEO_AAN=true;

@@ -230,9 +230,11 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .ip-v.ons .lint{background:var(--groen);color:#062b14}.ip-v.dof{opacity:.3;filter:grayscale(.7)}.ip-v.raak{transform:translateY(8px)}
 .ip-flits{position:absolute;inset:0;background:#fff;z-index:8;pointer-events:none;animation:ipflits .7s both}.ip-flits.r{background:#ff2a1c}
 /* laatste gok */
-.ip-opt{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:center}
-.ip-opt div{height:150px;display:grid;place-items:center;text-align:center;background:#20242f;border-left:14px solid #565b69;font-weight:900;font-size:50px;line-height:1.05;padding:0 20px;animation:pof .4s both;transition:.4s}
-.ip-opt .kies{background:#fff;color:#111;border-color:var(--ond);transform:scale(1.04)}.ip-opt .juist{background:#0f8f43;color:#fff;border-color:#5fe394;transform:scale(1.04)}.ip-opt .mis{background:#8e1512;color:#fff;border-color:#ff3b2f}.ip-opt .dof{opacity:.25}
+.ip-vrij{display:grid;align-content:center;justify-items:stretch;gap:18px;text-align:center;min-width:0}.ip-vrij>small{font-size:28px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8b91a1}.ip-vrij h2{font-weight:900;font-size:64px;line-height:1.05;margin-bottom:10px}
+.ip-gk{background:#20242f;border-left:14px solid #565b69;padding:20px 30px 24px;display:grid;gap:4px;min-width:0;transition:.4s}.ip-gk small{font-size:26px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#b8bdca}
+.ip-gk .g{font-weight:900;font-size:84px;line-height:110px;height:110px;white-space:nowrap;overflow:hidden;color:#8b91a1}.ip-gk .g.in{color:#fff;animation:pof .4s both}.ip-gk.w{background:#fff;border-color:var(--ond)}.ip-gk.w small{color:#555}.ip-gk.w .g.in{color:#111}
+.ip-gk.goed{background:#0f8f43;border-color:#5fe394}.ip-gk.fout{background:#8e1512;border-color:#ff3b2f}.ip-gk.goed small,.ip-gk.fout small{color:#fff}
+.ip-oord{font-size:44px;font-weight:900;color:var(--ond);min-height:60px}
 .ip-spot.gp{border-top-color:#ff2a1c}.ip-spot.gp .band{width:250px;height:250px}.ip-spot.gp small{background:#ff2a1c;color:#fff;padding:4px 18px;font-weight:900}.ip-spot.gp .ip-tel{font-size:130px;min-height:130px}
 .ip-spot.goed{background-color:#0c3a1f}.ip-spot.fout{background-color:#3d0c0a}.ip-spot.goed .ip-gt,.ip-spot.fout .ip-gt{color:#fff;font-weight:900;font-size:46px}
 /* uitslag van de ronde */
@@ -250,7 +252,18 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .ip-pt .wr{min-height:92px;display:grid;gap:6px;align-content:center;font-size:26px;font-weight:700;color:#d7dae2}.ip-pt .wr u{text-decoration:none;color:var(--ond);font-weight:900}.ip-pt .wr .nul{color:#8b91a1}
 .ip-pt strong{font-weight:900;font-size:84px;line-height:1;color:var(--ond)}.ip-pt small{font-size:26px;font-weight:700;color:var(--zacht)}.ip-pt .im{background:#2a1214}
 .ip-shot{background:#8e1512;padding:16px 28px;font-size:36px;font-weight:700;text-align:center}.ip-shot b{font-weight:900}
+.ip-dader .gk{display:block;margin-top:8px;font-size:28px;text-transform:none;letter-spacing:0;color:#fff}
+/* drie rondjes hints */
+.ip-2.h3{grid-template-columns:minmax(0,1fr) 470px;gap:28px}.h3 .ip-spot{padding:26px 20px 40px}.h3 .ip-spot h1{font-size:88px}.h3 .ip-spot .band{width:270px;height:270px}.h3 .ip-spot small{font-size:24px}.h3 .ip-spot.vr h1{font-size:64px}.h3 .ip-tel{font-size:170px;min-height:170px}
+.ip-bord.hr3 .ip-bk,.ip-bord.hr3 .ip-rij{grid-template-columns:44px 100px 186px repeat(3,minmax(0,1fr));gap:12px}.hr3 .ip-rij b{font-size:42px}.hr3 .ip-rij .h{padding:0 8px;font-size:36px}.hr3 .ip-rij .h.lang{font-size:25px;line-height:1.05}.hr3 .ip-rij .h.stil{font-size:23px}.ip-bk .nu{color:var(--ond)}
+.h3 .ip-wie5{display:grid;grid-template-columns:repeat(3,auto);gap:10px 16px}.ip-spot .ip-wie5 .band{width:86px;height:86px}
+/* zes spelers, als Ivo meespeelt */
+.n6 .ip-bord{gap:10px}.n6 .ip-rij{height:102px}.n6 .ip-rij .band{width:88px;height:88px}.n6 .ip-rij .h{height:78px}
+.n6 .ip-passen{gap:20px}.n6 .ip-pas{width:282px}.n6 .ip-pas .band{width:190px;height:190px}.n6 .ip-pas b{font-size:48px}.n6 .ip-pas em{font-size:23px;letter-spacing:.02em}
+.n6 .ip-verd{grid-template-columns:repeat(6,1fr);gap:16px}.n6 .ip-v .kop2 .band{width:216px;height:216px}.n6 .ip-v b{font-size:48px}.n6 .ip-v .lint{font-size:28px;left:-36px;right:-36px}
+.n6 .ip-pt{grid-template-columns:repeat(6,1fr);gap:14px}.n6 .ip-pt .wr{font-size:23px}.n6 .ip-pt .band{width:104px;height:104px}.n6 .ip-pt small{font-size:23px}
 /* einduitslag */
+.ip-gast{grid-column:1;order:3;font-size:28px;font-weight:700;color:var(--zacht)}.ip-eind .shots{order:4}
 .ip-eind{display:grid;grid-template-columns:1.5fr 1fr;gap:20px 40px;align-content:start;padding-top:36px}
 .ip-eind .pod{max-width:none;margin:0}.ip-eind .pod b small{font-size:24px}
 .ip-prijs{display:grid;gap:14px;align-content:start}
@@ -269,13 +282,21 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .ip-pk.klein{flex:none;min-height:92px;margin-top:auto;border-top-width:6px}.ip-pk.klein>span{gap:2px;padding:8px}.ip-pk.klein .voor i{display:none}.ip-pk.klein .voor b{font-size:17px;font-weight:700;color:var(--zacht)}.ip-pk.klein .achter b{font-size:28px}.ip-pk.klein .achter small{font-size:12px}.ip-pk.klein .achter em{font-size:13px}
 .ip-jij{background:var(--k);color:var(--kt);padding:14px 16px;display:grid}.ip-jij small{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}.ip-jij b{font-weight:900;font-size:28px;line-height:1.1}
 .ip-in{width:100%;background:#fff;color:#111;border:0;border-radius:0;padding:14px;font:900 26px/1.2 "Titillium Web",system-ui,sans-serif;user-select:text;-webkit-user-select:text}
-.ip-stil{justify-content:center;border-left:0;font-size:17px;min-height:52px;color:var(--zacht)}
 .tm .ip-fout{color:#ffd400;font-weight:700}
 .ip-hl{display:grid;gap:8px}.ip-hl>div{display:flex;align-items:center;gap:10px;background:var(--pan);border-left:6px solid var(--k);padding:8px 10px;min-height:54px}.ip-hl .band{width:36px;height:36px;flex:none}
 .ip-hl span{font-weight:900;font-size:19px;width:78px;flex:none;overflow:hidden;text-overflow:ellipsis}.ip-hl em{font-style:normal;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ip-hl em b{background:#fff;color:#111;padding:2px 8px;font-weight:900;font-size:16px}.ip-hl em i{color:#8b91a1;font-size:15px}.ip-hl .nu{outline:2px solid var(--k)}
 .ip-sk span{display:grid}.kn.ip-sk small{margin:0;font-size:15px;color:var(--zacht);font-weight:600}.kn.ip-sk.aan small{color:#444}
-.ip-g8{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}.ip-g8 button{border:0;background:var(--pan);border-left:6px solid #565b69;min-height:62px;font-weight:900;font-size:19px;line-height:1.1;padding:8px;overflow-wrap:anywhere}.ip-g8 .aan{background:#fff;color:#111;border-color:#ffd400}
 .baas h3{font-weight:900;font-size:18px}
+
+/* ===== bediening van Ivo ===== */
+.ip-ivo{max-width:640px;margin:0 auto}.ip-ivo .tel1{height:auto;min-height:0;overflow:visible}.ip-ivo .tm{overflow:visible;flex:none;padding-bottom:6px}.ip-ivo .ip-pk{min-height:240px}.ip-ivo .ip-pk.klein{min-height:92px}
+.baas .ip-vz{font-size:19px;line-height:1.35}.baas .ip-vz b:first-child{color:#5fe394}
+.ip-nood{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}.baas .ip-nood .klein{padding:8px}
+.ip-twee{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ip-twee .kn{justify-content:center;text-align:center;border:2px solid #565b69;background:none;font-size:17px;min-height:56px}.ip-twee .ja.hfd{background:#0f8f43}.ip-twee .ja{background:#0f8f43}
+.ip-keur{background:#fff;color:#111;padding:14px 16px;display:grid}.ip-keur small{font-size:14px;font-weight:700;color:#555}.ip-keur b{font-weight:900;font-size:32px;line-height:1.15;overflow-wrap:anywhere}.ip-keur b+small{margin-top:10px}
+/* zolang Ivo zelf speelt is de bediening eronder zo klein mogelijk */
+.ip-ivo:not([hidden])+div .baas{padding-top:4px;gap:8px}.ip-ivo:not([hidden])+div h2,.ip-ivo:not([hidden])+div .st0{display:none}.ip-ivo:not([hidden])+div section{padding:12px 14px;gap:8px}.ip-ivo:not([hidden])+div .ip-vz{font-size:16px}
+.ip-ivo .tm{gap:9px;padding-top:12px}.ip-ivo .ip-sk{min-height:56px;padding-top:4px;padding-bottom:4px}.ip-ivo .ip-pk.klein{min-height:60px}
 
 /* ---------- pubquiz: tv (toneel van 1920 x 1080) ---------- */
 .qz{--paars:#b14dff;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:20px;height:988px;padding:24px 100px 26px}
@@ -712,3 +733,40 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .jsp .aan{background:#fff;color:#111}
 .jlaat{color:var(--geel)!important}
 .jdruk,.jwin>b,.jwin>.band{flex:none}.jwin>span{min-width:0}.jstat>span:not(.jtel){min-width:0}
+
+/* bediening van Ivo, 31 dec: één zin en één grote knop per moment */
+.jbaas .jzin{color:#fff;font-weight:900;font-size:25px;line-height:1.15}
+.jbaas.actief .hfd{min-height:88px;font-size:26px;line-height:1.1}
+.jbaas.actief .jgf .jfoutk,.jbaas.actief .jgf .jgoedk{min-height:120px;font-size:34px}
+.jbaas.actief .jqa p{font-size:19px}.jbaas.actief .jqa b{font-size:25px}
+.jbaas .jstand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.jbaas .jstand span{display:grid;gap:1px;border-left:0;border-top:5px solid var(--k);padding:5px 5px;min-width:0}.jbaas .jstand em{font-style:normal;font-size:14px;white-space:nowrap}.jbaas .jstand i{flex:none;width:7px;height:7px}.jbaas .jstand b{font-size:14px;letter-spacing:-.02em;display:flex;align-items:center;gap:3px;white-space:nowrap}
+.jbaas .jmis{background:none;border:0;color:var(--zacht);font-weight:700;font-size:15px;min-height:44px;padding:0 0 0 12px;text-decoration:underline}.jbaas.actief h2{align-items:center}.jbaas.vast.actief{padding:8px}.jbaas.actief section{padding:8px 12px 12px;gap:10px}
+.jbaas .kn{min-height:58px}
+/* toren: naam en een lang bedrag passen naast elkaar */
+.jr{grid-template-columns:30px 68px 1fr auto;gap:8px;font-size:33px}.jr .band{width:68px;height:68px}.jr span{font-size:35px;white-space:nowrap}.jr em{left:124px}
+
+/* ---------- power-upkaarten op de telefoon ---------- */
+.puhoud{position:relative;overflow:hidden;overflow:clip}.pukaart{display:block;width:100%;height:auto}
+.pu-rek{position:absolute;z-index:8;right:0;top:50%;transform:translateY(-50%);width:92px;display:grid;gap:12px;justify-items:end}
+.pu-rek:empty{display:none}
+.pu-rek button{border:0;background:none;padding:0;width:86px;margin-right:-6px;filter:drop-shadow(0 4px 10px #000b);transform:rotate(-4deg);transition:transform .2s}
+.pu-rek button:nth-of-type(even){transform:rotate(3deg)}
+.pu-rek button.mag{width:98px;margin-right:4px;animation:pu-op 1s ease-in-out infinite alternate}
+@keyframes pu-op{from{filter:drop-shadow(0 0 2px #ffd400)}to{filter:drop-shadow(0 0 16px #ffd400) brightness(1.12)}}
+.pu-rek button.onderweg{opacity:.35;animation:none}
+.pu-nu{background:#ffd400;color:#111!important;font-weight:900;font-size:18px!important;line-height:1;padding:8px 10px;margin-right:4px}
+.pu-ing{width:70px;margin-right:4px;text-align:center;opacity:.6}.pu-ing span{display:block;font-size:15px;font-weight:700;margin-top:4px}
+.pu-ruimte>.tel1>.tm{padding-right:110px}
+.pu-mini{position:absolute;z-index:8;right:10px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:5px;pointer-events:none}
+.pu-mini i{font:900 12px/30px "Titillium Web",system-ui,sans-serif;width:30px;height:32px;border:1.5px solid #fff;border-radius:4px;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
+.pu-klein>.tel1>.th{padding-right:calc(18px + var(--pun)*35px)}
+.pu-vel{position:absolute;inset:0;z-index:20;background:#0b0c12;overflow:auto;display:grid;user-select:none;-webkit-user-select:none}.pu-vel[hidden]{display:none}
+.pu-in{margin:auto;width:100%;max-width:430px;padding:20px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px;justify-items:center;text-align:center;animation:pu-in .22s both}@keyframes pu-in{from{opacity:0;transform:translateY(24px)}}
+.pu-in h2{font-weight:900;font-size:32px;line-height:1.08;text-wrap:balance}.pu-in p{color:#d3d7e2;font-size:19px;text-wrap:balance}
+.pu-groot{width:min(56vw,34vh,230px)}.pu-groot.draai{animation:pu-draai .9s cubic-bezier(.2,.9,.3,1.2) both}@keyframes pu-draai{from{transform:perspective(700px) rotateY(540deg) scale(.3)}}
+.pu-groot.vlieg{animation:pu-vlieg .8s ease-in-out infinite alternate}@keyframes pu-vlieg{to{transform:translateY(-14px)}}
+.pu-kop{display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:center;text-align:left;width:100%}.pu-kop h2{font-size:29px}.pu-kop p{font-size:17px;margin-top:6px}
+.pu-wie{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.pu-wie button{border:0;border-bottom:8px solid var(--k);background:#20242f;padding:12px 6px 10px;display:grid;justify-items:center;gap:6px;font-size:23px}.pu-wie button:last-child:nth-child(odd){grid-column:1/-1}.pu-wie b{font-weight:900}.pu-wie .band{width:min(24vw,14vh,96px);height:min(24vw,14vh,96px)}
+.pu-in .hfd{min-height:76px;font-size:28px}.pu-terug{border:2px solid #7a8092;background:none;min-height:54px;width:100%;font-weight:700;font-size:20px}
+@media(max-height:620px){.pu-in{gap:9px;padding-top:12px}.pu-in h2{font-size:26px}.pu-in p{font-size:16px}.pu-in .hfd{min-height:60px}}

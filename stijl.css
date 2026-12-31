@@ -796,6 +796,21 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .jbaas .kn{min-height:58px}
 /* toren: naam en een lang bedrag passen naast elkaar */
 .jr{grid-template-columns:30px 68px 1fr auto;gap:8px;font-size:33px}.jr .band{width:68px;height:68px}.jr span{font-size:35px;white-space:nowrap}.jr em{left:124px}
+/* ---------- eerst 10 seconden voor wie het vak koos ---------- */
+.jstat.j-eerst{padding:0;background:#0d0f14}
+.jeerst{position:relative;display:flex;align-items:center;gap:30px;width:100%;height:100%;box-sizing:border-box;padding:0 34px 44px 26px;border-left:28px solid var(--k);border-image:var(--lv) 1}
+.jeerst .band{width:136px;height:136px;flex:none}
+.jeerst>div:not(.band):not(.jeb){min-width:0}
+.jeerst>div>b{display:block;font-weight:900;font-size:76px;line-height:1;color:#fff}
+.jeerst small{display:block;font-size:36px;font-weight:700;color:#d5d9e4;margin-top:4px}
+.jeb{position:absolute;left:0;right:0;bottom:0;height:44px;background:#ffffff1f}
+.jeb i{display:block;height:100%;background:var(--k);box-shadow:inset 0 0 0 3px #ffffff59;transform-origin:0 0}
+.j-lees .jeb i{opacity:.4}.j-lees .jeerst .jtel{opacity:.35}
+.loopt .jeerst>div>b{animation:pof .3s both}
+.jr.sl b{transform:translateY(-13px)}.jr.sl em{color:#a9b0c2}.jr.sl{opacity:.6}
+.jbuz.slot{background:repeating-linear-gradient(135deg,#1a1d26 0 18px,#20242f 18px 36px);color:#aab1c3;justify-items:center;box-sizing:border-box}
+.jbuz.slot svg{width:84px;height:84px}.jbuz.slot b{font-size:min(15vw,64px)}.jbuz.slot small{color:#fff}
+.jtijd{height:18px;border-radius:9px;overflow:hidden;margin-bottom:12px}.jtijd i{background:var(--k)}
 
 /* ---------- power-upkaarten op de telefoon ---------- */
 .puhoud{position:relative;overflow:hidden;overflow:clip}.pukaart{display:block;width:100%;height:auto}
@@ -837,7 +852,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .tel1[data-team] .th .band{grid-row:1/3}
 .tel1[data-team] .th span{grid-column:2;margin:0 0 5px;font-size:15px;font-weight:700;line-height:1.1;white-space:nowrap}
 .tel1[data-team] .th span:empty{display:none}
-.tel1[data-team] .tm p{color:#d5d9e3}
+:where(.tel1[data-team]) .tm p{color:#d5d9e3}
 .tel1[data-team] .hfd{background:var(--k);color:var(--kt);box-shadow:inset 0 -6px 0 var(--k2)}
 .tel1[data-team] .kn:not(.aan):not([style*="--k:"]){background:#ffffff1a;border-left-color:var(--k)}
 .tel1[data-team] .tijd i{background:var(--k)}
@@ -878,3 +893,32 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 /* telefoon: namen om op te tikken */
 .tel1 .kn[style*="--k:"]:not(.aan){border-left-width:14px;border-image:var(--lv) 1;background:var(--rij)}
 .tel1 .kn[style*="--k:"].aan{border-left-width:14px;border-image:var(--lv) 1}
+/* kwalificatie op de telefoon */
+.kwt{position:absolute!important;inset:0;z-index:15}.kwt[hidden]{display:none}
+.kw-k{text-align:center}.kw-stop{flex:1;min-height:300px;width:100%;border:8px solid #fff;border-radius:34px;background:radial-gradient(circle at 50% 40%,#ff3a30,#d80c02 60%,#9c0700);color:#fff;font-weight:900;font-style:italic;font-size:84px;touch-action:none}.kw-stop:active{filter:brightness(.75)}
+.kw-v{text-align:center;min-height:26px;color:#ffd400!important;font-weight:700}
+.kw-l{display:flex;gap:12px;justify-content:center;margin:8px 0}.kw-l i{width:50px;height:50px;border-radius:50%;background:#3a0a08;box-shadow:inset 0 0 0 3px #0008}.kw-l .aan{background:#ff1a0f;box-shadow:0 0 22px #ff1a0f}
+.kw-t{font-weight:900;font-size:84px;line-height:1;font-variant-numeric:tabular-nums}
+/* startnummer kiezen */
+.nrs{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.nrs button{min-height:58px;padding:0;border:0;border-radius:12px;background:var(--m2);box-shadow:inset 0 0 0 2px var(--m4);color:#fff;font-weight:900;font-style:italic;font-size:27px;font-variant-numeric:tabular-nums}
+.nrs button:disabled{opacity:.28;text-decoration:line-through}.nrs .aan{background:#fff;color:#0d0f14;box-shadow:0 0 0 3px #ffd400}
+.nr-ok{position:sticky;bottom:-18px;margin:0 -2px;padding:12px 2px 14px;z-index:2;background:linear-gradient(#0000,#0b0c12 30%)}.nr-ok .hfd{width:100%}
+
+/* ---------- persoonlijke uitslag en shots op de spelerstelefoon ---------- */
+.ps-vel{position:absolute;inset:0;z-index:15;background:#0b0c12;overflow:auto;display:grid;user-select:none;-webkit-user-select:none}.ps-vel[hidden]{display:none}
+.ps-in{margin:auto;width:100%;max-width:430px;padding:18px 20px calc(18px + env(safe-area-inset-bottom));display:grid;gap:13px;justify-items:center;text-align:center}
+.ps-in h2{font-weight:900;font-size:33px;line-height:1.08;text-wrap:balance;color:#fff}.ps-in p{color:#d3d7e2;font-size:19px;text-wrap:balance}
+.ps-spel{font-size:16px!important;font-weight:700;letter-spacing:.04em}
+.ps-pl{font:900 italic 104px/1 "Titillium Web",system-ui,sans-serif;color:#fff}.ps-pl small{font-size:46px}.ps-pl.een{color:#ffd400}
+.ps-neem{background:#e10600;color:#fff!important;font-weight:800;padding:12px 16px;width:100%}
+.ps-o{display:grid;gap:9px;width:100%}.ps-o button,.ps-wie button{border:3px solid #3a4152;background:#20242f;color:#fff;min-height:60px;font-size:22px;font-weight:800;width:100%}.ps-o button.aan{border-color:#ffd400}
+.ps-wie{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}.ps-wie button{border-left:10px solid var(--k)}.ps-wie button b{background:#ffd400;color:#111;padding:0 9px;margin-left:8px}.ps-wie button:disabled{opacity:.35}
+.ps-in .hfd{min-height:70px;font-size:25px;width:100%}.ps-in .hfd:disabled{opacity:.35}
+@media(max-height:620px){.ps-in{gap:8px;padding-top:10px}.ps-in h2{font-size:26px}.ps-in p{font-size:16px}.ps-pl{font-size:66px}.ps-pl small{font-size:30px}.ps-o button,.ps-wie button{min-height:48px;font-size:19px}}
+.ps-pl.klein{font-size:60px}.ps-pl.klein small{font-size:28px}.ps-o.n3{grid-template-columns:repeat(3,1fr)}.ps-o.n2{grid-template-columns:1fr 1fr}.ps-o button{font-size:19px;padding:6px 4px}.ps-in .ps-onder{position:sticky;bottom:0;box-shadow:0 -14px 18px #0b0c12}.ps-in .ps-onder:disabled{opacity:1;background:#4a1512;color:#b9a5a4}
+
+/* wat er nu bezig is */
+.nu-vel{position:absolute;inset:0;z-index:7;background:#0b0c12;display:grid;overflow:auto}.nu-vel[hidden]{display:none}
+.nu-in{margin:auto;width:100%;max-width:430px;padding:20px 100px 20px 24px;display:grid;gap:14px;text-align:left}
+.nu-in h2{font-weight:900;font-size:min(36px,7.9vw);line-height:1.06;color:#fff;text-wrap:balance;overflow-wrap:break-word}.nu-w{font-size:27px;color:#ffd400}.nu-in p{font-size:20px;color:#d3d7e2;margin:0}
+.nu-in .nu-b{background:#ffd400;color:#111;font-weight:900;font-size:23px;padding:10px 14px}.nu-d{border-top:2px solid #3a4152;padding-top:14px}.nu-d b{color:#fff}

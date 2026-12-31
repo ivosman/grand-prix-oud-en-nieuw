@@ -682,7 +682,7 @@ function tv(c){
   const maat=t=>t.length<=14?'g':t.length<=26?'m':'k';
   const kaart=(o,i,nw)=>`<div class="bk${nw?' nw':''}" data-o="${o.id}"${nw?` style="animation-delay:${.25+i*.32}s"`:''}><i>${o.l}</i><div class="bkt"><span class="${maat(o.t)}">${esc(o.t)}</span><small></small></div><div class="bwie"></div><em></em></div>`;
   const V={
-    uitleg:s=>{reset();return c.kop('Volgende spel')+`<div class="vlak bl uit"><div class="bu-l"><h1>${esc(SPEL.dummy)}</h1><p class="bu-sub">Volg je instinct: één antwoord is echt, de rest stinkt. En die stinkers verzinnen jullie zelf.</p>
+    uitleg:s=>{reset();return c.kop('Volgende spel')+`<div class="vlak bl uit"><div class="bu-l"><div class="bmerk"></div><h1>${esc(SPEL.dummy)}</h1><p class="bu-sub">Volg je instinct: één antwoord is echt, de rest stinkt. En die stinkers verzinnen jullie zelf.</p>
       <ol><li><b>1</b><div><strong>Lieg</strong>Op tv staat een waargebeurd feit met een gat erin. Verzin op je telefoon een nepantwoord dat echt klinkt.</div></li>
       <li><b>2</b><div><strong>Kies</strong>Alle antwoorden komen op tv en het echte zit ertussen. Kies het echte.</div></li>
       <li><b>3</b><div><strong>Scoor</strong>2 punten als je het echte kiest. 1 punt voor iedereen die in jouw stinkantwoord trapt.</div></li></ol></div>
